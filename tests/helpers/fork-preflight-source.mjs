@@ -12,6 +12,7 @@ import {beforeChapterBattleScene,beforeChapterPoolFixtureInventory,chapterBattle
 import {prePosix16ReceiptSource} from './posix15-shape-source-inverse.mjs';
 import {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';
 import {beforeHotfixRetirementSource,currentHudDeckPredecessor} from './hotfix-retirement-source.mjs';
+import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';
 import {beforeIntegrationPrTargets} from './integration-pr-targets-source.mjs';
 import {beforeVisualLegibility} from './visual-selection-source.mjs';
 export {beforeInputRetirementTestInventory} from './input-retirement-inventory.mjs';
@@ -1722,8 +1723,10 @@ export function assertIntegrationSuccessorsCurrent(read=readFileSync){
   const input=readRaw(path,...args);
   let raw=path===prologueRuntimeFixture.path?currentHudDeckPredecessor(path,input):input;
   if(path===reviewedSelectionFixture){
-   raw=beforeHotfixRetirementSource(path,input);
-   assert.notStrictEqual(raw,input,'fresh complete integration source: '+path);
+   const prior=beforeHotfixNodeDestroy(path,input);
+   assert.notStrictEqual(prior,input,'fresh complete integration source: '+path);
+   raw=beforeHotfixRetirementSource(path,prior);
+   assert.notStrictEqual(raw,prior,'fresh complete integration source: '+path);
   }
   if(path===officialAssetsFixture||path===officialLegibilityFixture){
    raw=beforeStsDetailInput(path,input);

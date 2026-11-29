@@ -1,3 +1,4 @@
+import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';
 import assert from 'node:assert/strict';
 import {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';
 import {exactSourceMatches} from './source-fingerprint.mjs';
@@ -1157,6 +1158,110 @@ const cardReadingReplayContinuations=Object.freeze([
  }
 ]);
 
+const nodePointerReplayContinuation=Object.freeze({
+ "path": "tests/helpers/hotfix-node-destroy-source.mjs",
+ "beforeSha256": "b995818d5e17a0ccb5484b37206c7b75eb5e6ac99ce4ded86910c9798148f2f8",
+ "beforeBlob": "b0ee88a4c04b3aa626d8dd4e9d83455cf4a6e4d1",
+ "afterSha256": "9732a361a8314ab89b9e88b251e0e984cac521158dea6cdc64a4bc374be3effd",
+ "afterBlob": "cc318f4a829df21ce297569603f3575d36b991ae",
+ "hunks": [
+  {
+   "at": 450,
+   "before": "\nfunction restoreNodeSource(path,raw,row){",
+   "after": "\n// #1154 adds terminal pointer ownership to the existing native teardown.\nconst pointerReceipts=Object.freeze({\n \"src/lua/abyss_node_ui_feedback.lua\": {\n  \"path\": \"src/lua/abyss_node_ui_feedback.lua\",\n  \"beforeSha256\": \"c87986f3b68118e912a6966a8c632b096473fc6dca4003faa9a9cea090ec866f\",\n  \"beforeBlob\": \"e53f5f4dbf55c8904c89477bf7ebd3be76c8d57d\",\n  \"afterSha256\": \"251b4c96ebeed00c3334120cff27598e42953eae5d328dd7778ab42200cf0eed\",\n  \"afterBlob\": \"0b63e6ef3b59d229aebe0d159ebbc02e8aa1fa53\",\n  \"hunks\": [\n   {\n    \"at\": 259,\n    \"before\": \"    local function clearGestures()\\n        ctx.buttonHover,ctx.buttonPress,ctx.swipe,ctx.swallow=nil,nil,nil,nil\\n        ctx.self.inspectPress=nil\\n        for _,input in pairs(ctx.buttonInputs)do input.active,input.released={},nil end\\n    end\",\n    \"after\": \"    local function clearGestures()\\n        ctx.buttonHover,ctx.hoverTouch,ctx.buttonPress,ctx.swipe,ctx.swallow=nil,nil,nil,nil,nil\\n        ctx.self.inspectPress=nil\\n        for _,input in pairs(ctx.buttonInputs)do input.active,input.released,input.enteredTouch={},nil,nil end\\n    end\"\n   },\n   {\n    \"at\": 267,\n    \"before\": \"        buttonLooks={}\\n        ctx.buttonInputs,ctx.actionInputs,ctx.dispatch={},{},{}\\n        ctx.rewardDetail.records,ctx.rewardDetail.held,ctx.rewardDetail.swallow={},nil,nil\",\n    \"after\": \"        buttonLooks={}\\n        ctx.buttonInputs,ctx.actionInputs,ctx.pointerInputs,ctx.dispatch={},{},{},{}\\n        ctx.rewardDetail.records,ctx.rewardDetail.held,ctx.rewardDetail.swallow={},nil,nil\"\n   }\n  ]\n },\n \"src/lua/abyss_node_ui_input.lua\": {\n  \"path\": \"src/lua/abyss_node_ui_input.lua\",\n  \"beforeSha256\": \"de1a4a3ae4acd0ac21f798823ae04a7385670c536f82227cc0a002f15db732a9\",\n  \"beforeBlob\": \"21867371de6e83a46602ba07eb4bf40c1d0b3942\",\n  \"afterSha256\": \"ca9b9870e822e9b535228d30cc85b39a4b247b5ef5a646537b421e0c7ec74534\",\n  \"afterBlob\": \"7bc01d57c0cb1c7b87fa3ba711170de98b30d393\",\n  \"hunks\": [\n   {\n    \"at\": 6,\n    \"before\": \"local M = {}\\n\",\n    \"after\": \"local M = {}\\n\\nlocal noTouch = {} -- hosts without touch IDs still own one pointer sequence\\nlocal function touchKey(event) return event and event.touchId or noTouch end\\n\\nlocal function ownsCrossControlUp(ctx,event)\\n    -- The row can still own the swipe after leaving the source button.\\n    if ctx.swipe and ctx.swipe.touch==(event and event.touchId) then return true end\\n    local touch=touchKey(event)\\n    for _,input in pairs(ctx.buttonInputs) do\\n        if input.active[touch] then return true end\\n    end\\n    return false\\nend\\n\\nlocal function ownsTerminalInput(ctx,hit,kind,event)\\n    if kind~=ctx.cursor.CursorUp and kind~=ctx.cursor.CursorExit then return true end\\n    local input=ctx.pointerInputs[hit]\\n    if not input then return true end\\n    local touch=touchKey(event)\\n    if input.active[touch] then return true end\\n    if kind==ctx.cursor.CursorUp then return ownsCrossControlUp(ctx,event) end\\n    return input.enteredTouch==touch or ctx.buttonHover==input.box and ctx.hoverTouch==touch\\n        or input.released and input.released.touch==(event and event.touchId)\\nend\\n\"\n   },\n   {\n    \"at\": 69,\n    \"before\": \"    ctx.dispatch = setmetatable({}, {__mode='k'})\\n\",\n    \"after\": \"    ctx.dispatch = setmetatable({}, {__mode='k'})\\n    ctx.pointerInputs = setmetatable({}, {__mode='k'})\\n\"\n   },\n   {\n    \"at\": 79,\n    \"before\": \"            hit:AddCursorEventListener(event,function(e)\\n                for _,callback in ipairs(list)do\",\n    \"after\": \"            hit:AddCursorEventListener(event,function(e)\\n                -- Check the owning pointer before reading the reused native controls.\\n                if not ownsTerminalInput(ctx,hit,event,e) then return end\\n                for _,callback in ipairs(list)do\"\n   },\n   {\n    \"at\": 189,\n    \"before\": \"                    -- history of touch IDs. Render/hide and terminal events clear them.\\n                    input = {active={}}\\n                    ctx.buttonInputs[box] = input\\n                    local noTouch = {} -- supports a complete pointer sequence without IDs\\n                    local function touchKey(event) return event and event.touchId or noTouch end\\n                    local function cancelInput(event)\",\n    \"after\": \"                    -- history of touch IDs. Render/hide and terminal events clear them.\\n                    input = {active={},box=box}\\n                    ctx.buttonInputs[box],ctx.pointerInputs[hit] = input,input\\n                    local function cancelInput(event)\"\n   },\n   {\n    \"at\": 223,\n    \"before\": \"                        ctx.buttonPress = nil\\n                        if not available() then ctx.buttonHover = nil end\\n                        ctx.paintButton(box)\\n                    end\\n                    ctx.listen(hit, ctx.cursor.CursorEnter, function()\\n                        if not available() or ctx.buttonPress and ctx.buttonPress.box ~= box then return end\\n                        local previous = ctx.buttonHover\\n                        ctx.buttonHover = box\\n                        if previous and previous ~= box then ctx.paintButton(previous) end\",\n    \"after\": \"                        ctx.buttonPress = nil\\n                        if not available() then ctx.buttonHover,ctx.hoverTouch=nil,nil end\\n                        ctx.paintButton(box)\\n                    end\\n                    ctx.listen(hit, ctx.cursor.CursorEnter, function(event)\\n                        input.enteredTouch=touchKey(event)\\n                        if not available() or ctx.buttonPress and not owned(event) then return end\\n                        local previous = ctx.buttonHover\\n                        ctx.buttonHover,ctx.hoverTouch=box,input.enteredTouch\\n                        if previous and previous ~= box then ctx.paintButton(previous) end\"\n   },\n   {\n    \"at\": 247,\n    \"before\": \"                        cancelInput(event)\\n                        if ctx.buttonPress and not owned(event) then return end\\n                        if ctx.buttonHover == box then ctx.buttonHover = nil end\\n                        if owned(event) then ctx.buttonPress = nil end\",\n    \"after\": \"                        cancelInput(event)\\n                        local touch=touchKey(event)\\n                        if input.enteredTouch==touch then input.enteredTouch=nil end\\n                        if ctx.buttonPress and not owned(event) then return end\\n                        if ctx.buttonHover==box and ctx.hoverTouch==touch then ctx.buttonHover,ctx.hoverTouch=nil,nil end\\n                        if owned(event) then ctx.buttonPress = nil end\"\n   },\n   {\n    \"at\": 265,\n    \"before\": \"                        if not owned(event) then return end\\n                        ctx.buttonPress, ctx.buttonHover = nil, nil\\n                        ctx.paintButton(box)\",\n    \"after\": \"                        if not owned(event) then return end\\n                        ctx.buttonPress,ctx.buttonHover,ctx.hoverTouch,input.enteredTouch=nil,nil,nil,nil\\n                        ctx.paintButton(box)\"\n   }\n  ]\n },\n \"tests/node-ui-layout.test.mjs\": {\n  \"path\": \"tests/node-ui-layout.test.mjs\",\n  \"beforeSha256\": \"40227b706247871db29e9b0b5c77877f3fd2976e096c6218b96c0b150dba4e59\",\n  \"beforeBlob\": \"e1b8934f77b3e64fc6040725e85b8d761fcc0f34\",\n  \"afterSha256\": \"4f66319c9e4e39ce13b19a7d8731c86165b00130718308023e307fe64d5c85f6\",\n  \"afterBlob\": \"86dddeeeccd55a6c259fa80240fc3d8853e62ad9\",\n  \"hunks\": [\n   {\n    \"at\": 12,\n    \"before\": \" assert.match(result.stdout,/AUD15_NODE_REENTRY_PASS/);\\n});\",\n    \"after\": \" assert.match(result.stdout,/AUD15_NODE_REENTRY_PASS/);\\n});\\n\\ntest('reused node controls discard old terminal touches and retain current swipes',()=> {\\n const result=runLua('tests/lua/support/hotfix_aud15_reused_pointer.lua');\\n assert.equal(result.status,0,result.stdout+result.stderr);\\n assert.match(result.stdout,/AUD15_REUSED_NODE_POINTER_PASS/);\\n assert.match(result.stdout,/AUD15_CURRENT_CROSS_CELL_SWIPE_PASS/);\\n});\"\n   }\n  ]\n }\n});\n\nfunction restoreNodeSource(path,raw,row){"
+  },
+  {
+   "at": 545,
+   "before": "\nexport function beforeHotfixNodeDestroy(path,raw){\n const mobile=beforeHotfixMobileShop(path,raw);\n return restoreNodeSource(path,mobile,Object.hasOwn(receipts,path)?receipts[path]:undefined);",
+   "after": "\nfunction beforeCurrentNodePointer(path,raw){\n return restoreNodeSource(path,raw,Object.hasOwn(pointerReceipts,path)?pointerReceipts[path]:undefined);\n}\n\nexport function beforeHotfixNodeDestroy(path,raw){\n const beforePointer=beforeCurrentNodePointer(path,raw);\n const mobile=beforeHotfixMobileShop(path,beforePointer);\n return restoreNodeSource(path,mobile,Object.hasOwn(receipts,path)?receipts[path]:undefined);"
+  },
+  {
+   "at": 559,
+   "before": "  if(!path.startsWith('src/lua/'))return raw;\n  const current=beforeHotfixMobileShop(path,raw);\n  if(Object.hasOwn(mobileShopReceipts,path))\n   assert.notStrictEqual(current,raw,'fresh current production owner: '+path+' (mobile shop)');\n  if(!Object.hasOwn(receipts,path))return current;",
+   "after": "  if(!path.startsWith('src/lua/'))return raw;\n  const beforePointer=beforeCurrentNodePointer(path,raw);\n  if(Object.hasOwn(pointerReceipts,path))assert.notStrictEqual(beforePointer,raw,'fresh current production owner: '+path+' (reused pointer source)');\n  const current=beforeHotfixMobileShop(path,beforePointer);\n  if(Object.hasOwn(mobileShopReceipts,path))\n   assert.notStrictEqual(current,beforePointer,'fresh current production owner: '+path+' (mobile shop)');\n  if(!Object.hasOwn(receipts,path))return current;"
+  }
+ ]
+});
+
+const nodeDestroyReplayContinuations=Object.freeze([
+ {
+  "path": "tests/helpers/release-closure-fixture-source.mjs",
+  "beforeSha256": "98be527e12cff440da70614239647b355aa8b93a82d0323c42291286a1dcd7be",
+  "beforeBlob": "a965595e3778b89ac8a9bb0e98a00030e7abdfe0",
+  "afterSha256": "89e5cfe12596715c911218402fa1ce07548f17534f16e79f9593a5ec6c90198d",
+  "afterBlob": "9dda7e50e6771993fdc34d0577d12d84e06b1f50",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import assert from 'node:assert/strict';",
+    "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport assert from 'node:assert/strict';"
+   },
+   {
+    "at": 2600,
+    "before": "export function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixFeedbackPublication(path,raw);",
+    "after": "export function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixNodeDestroy(path,raw);\n raw=beforeHotfixFeedbackPublication(path,raw);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/release-entrance-owner-source.mjs",
+  "beforeSha256": "98b8369fb8724d2a512bf76cafae8a1d32a5a885e5f0262401f9f8193e601154",
+  "beforeBlob": "c66e54d79372f69798ec463d3801848097931a2f",
+  "afterSha256": "dc5728bf11fa0a157aa864d3a29b78bda988024cc13fc6c69b0fec1ebaf7518f",
+  "afterBlob": "89e42ef721b65de6a11c3fa1a0a612d354f14e93",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import assert from 'node:assert/strict';",
+    "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport assert from 'node:assert/strict';"
+   },
+   {
+    "at": 109,
+    "before": "function entranceSource(path,raw){\n const text=beforeStsDetailSource(path,uniformText(raw));\n return path==='src/lua/abyss_traveler_portraits.lua'?beforeReleaseEnemyClearance(path,text):text;",
+    "after": "function entranceSource(path,raw){\n const text=beforeStsDetailSource(path,uniformText(beforeHotfixNodeDestroy(path,raw)));\n return path==='src/lua/abyss_traveler_portraits.lua'?beforeReleaseEnemyClearance(path,text):text;"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/reviewed-selection-current-source.mjs",
+  "beforeSha256": "ad8ec431fdd2bb7682847d2017b84713be998084f5bc7729e93539467071509d",
+  "beforeBlob": "031928523289e681dd7f8f6e6ae7f02f89f95516",
+  "afterSha256": "45894eaab59735f65157d0e6a29881a21d2ad6603cc471ac1871e1adac5c306d",
+  "afterBlob": "4aac2ca34dbfc7ee1647a93dddfdafd4297641a4",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';",
+    "after": "import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';"
+   },
+   {
+    "at": 74,
+    "before": "export function reviewedSelectionRead(read=readFileSync){\n const readOriginal=readCurrentRetirementSource(read);\n read=(path,...args)=>{",
+    "after": "export function reviewedSelectionRead(read=readFileSync){\n const readOriginal=readCurrentRetirementSource(readCurrentNodeDestroy(read));\n read=(path,...args)=>{"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/ui-selection-current-source.mjs",
+  "beforeSha256": "79cec7a62f06138a36446e7f1e280f16ef63202929c18921035eb4d61d84bb52",
+  "beforeBlob": "18cfdae3ce53e9a57b9b6352437363e7d3aa96b3",
+  "afterSha256": "e1b7edb6cab517ea15ba0111c1eace5d35addfafc81d25ed6fbc57ddb527a6a4",
+  "afterBlob": "0d2ba8d38afb6b08f9154fd120d05da08b629c10",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import assert from 'node:assert/strict';",
+    "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport assert from 'node:assert/strict';"
+   },
+   {
+    "at": 900,
+    "before": " if(path!==selectionNodeNoticePath)return raw;\n const source=beforeHotfixRetirementSource(path,decodedSelectionSource(raw));\n const prior=beforeReceipt(path,source,combinedNodeNotice);",
+    "after": " if(path!==selectionNodeNoticePath)return raw;\n const source=beforeHotfixRetirementSource(path,beforeHotfixNodeDestroy(path,decodedSelectionSource(raw)));\n const prior=beforeReceipt(path,source,combinedNodeNotice);"
+   }
+  ]
+ }
+]);
+
 const retirementReplayContinuations=Object.freeze([
  {
   "path": "tests/helpers/ui-selection-current-source.mjs",
@@ -1436,46 +1541,371 @@ const hudDeckReplayContinuations=Object.freeze([
  }
 ]);
 
-// Restore the reviewed HUD deck helper before composing earlier archives.
-const hudDeckO2Replay=Object.freeze({
- "path": "tests/helpers/fork-preflight-source.mjs",
- "beforeSha256": "b16719981aa904c715fe2d38794996dabb772a01115528a051cc4b1916d9258f",
- "beforeBlob": "5c6bcb9404a2b1d6bb19dd8ed3232458011fdc0f",
- "afterSha256": "014db91793ff03ec513306ab9fadd7928fed0a62d14737ba33e7a972f952cb2e",
- "afterBlob": "e29bfe17a9cec10ecccae0b8b84760feee5b1037",
+const rebuildFixtureReplay=Object.freeze([
+ {
+  "path": "tests/helpers/native-fixture-replay-source.mjs",
+  "beforeSha256": "4e48534c724b53f5b83d2709bc40308a94c3b52f885df26294ce690f581845e4",
+  "beforeBlob": "4d34f00777392e492c5a1ea4047adc79cfb81f0e",
+  "afterSha256": "f65097b9901d34ff504e599749b771e7b9ef685841ef5618888ead0e03b970e3",
+  "afterBlob": "0511c0d8f192c742999c7abbaa1f9a1238084e12",
+  "hunks": [
+   {
+    "at": 58,
+    "before": "\nfunction fixtureMatches(path,source,after,{allowArchived=true}={}){",
+    "after": "\nconst rebuildFixturePath='tests/native-candidate-rebuild.test.mjs';\nconst rebuildFixtureCurrent=['e4f1bd2f777376f7dbffe9e2ef12a701f6a863b0b5f9e4d24c8ed06120172229','16da22131e2ac68721347b3243d9a43d17e9ee45'];\n\nfunction fixtureMatches(path,source,after,{allowArchived=true}={}){"
+   },
+   {
+    "at": 65,
+    "before": " const normalized=source.replaceAll('\\r\\n','\\n'),archived=normalized===after.source;\n if(allowArchived&&archived)return true;",
+    "after": " const normalized=source.replaceAll('\\r\\n','\\n'),archived=normalized===after.source;\n if(path===rebuildFixturePath){\n  if(source!==normalized&&source!==normalized.replaceAll('\\n','\\r\\n'))return false;\n  const [currentSha,currentBlob]=rebuildFixtureCurrent;\n  if(sha256(normalized)===currentSha&&blob(normalized)===currentBlob)return true;\n  if(!allowArchived)return false;\n }\n if(allowArchived&&archived)return true;"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/current-replay-fix-sources.mjs",
+  "beforeSha256": "871ffd04d0809f56882b92f2f10083cc64304a4f393d96ed58ca978768dd51d3",
+  "beforeBlob": "6d8fa4e858027b3e5263f300a734055f34930f56",
+  "afterSha256": "e35b8b54ce1408fad62971b21b0283641f7908289cfca01eb8e86a7e257704e8",
+  "afterBlob": "5eb87c6b9188583d7c556a5c044c3f12f4f81f9d",
+  "hunks": [
+   {
+    "at": 2853,
+    "before": "const lastVerifiedProjection=new Map();\nexport function beforeCurrentReplayFixes(path, source){\n source=beforeHostedRewardLaneFixture(path,source);",
+    "after": "const lastVerifiedProjection=new Map();\nconst nativeRebuildToolchain=Object.freeze({\n \"path\": \"tests/helpers/native-toolchain-fixture.mjs\",\n \"beforeSha256\": \"59a9c6a50e488598acc03e5782a8f4ed6bab8b74cda899f18a0b06ca7b4fdcdc\",\n \"beforeBlob\": \"a5762fb74c71698e81c50ced15e5faf0cca8d299\",\n \"afterSha256\": \"cc6a8fbf8f6f214ff903a0c6d184cdc40af8091814fe68e337dac997eb462a2a\",\n \"afterBlob\": \"e48f15420b80a609b6f8e03a8da3528b298f1787\",\n \"hunks\": [\n  {\n   \"at\": 67,\n   \"before\": \" if(!Object.hasOwn(indices,name))throw Error('Unregistered native template '+name);\\n return {mapPath,templateIndex:indices[name]};\\n}\",\n   \"after\": \" if(!Object.hasOwn(indices,name))throw Error('Unregistered native template '+name);\\n const templateIndex=name==='AbyssBattlePileCard'&&scenario().aliasedDeckTemplate?indices.AbyssMonsterActor:indices[name];\\n return {mapPath,templateIndex};\\n}\"\n  }\n ]\n});\nfunction beforeNativeRebuildToolchain(path,source){\n const row=nativeRebuildToolchain;\n if(path!==row.path||typeof source!=='string')return source;\n const lf=source.replaceAll('\\r\\n','\\n');\n if((source!==lf&&source!==lf.replaceAll('\\n','\\r\\n'))||!exactSourceMatches(lf,{sha256:row.afterSha256,gitBlob:row.afterBlob}))return source;\n const prior=restoreExactFixtureHunks(row,path,lf);\n return source===lf?prior:prior.replaceAll('\\n','\\r\\n');\n}\n\nexport function beforeCurrentReplayFixes(path, source){\n source=beforeNativeRebuildToolchain(path,source);\n source=beforeHostedRewardLaneFixture(path,source);"
+   }
+  ]
+ }
+]);
+
+const detailReentryReplayContinuations=Object.freeze([
+ {
+  "path": "tests/helpers/release-enemy-clearance-source.mjs",
+  "beforeSha256": "613f7c3c3f60de0e224f25757205414f52e5b6244f7fbde7ac88c61a81f86d96",
+  "beforeBlob": "d22acca9f366189a244fc309398a5e2e887fdc2f",
+  "afterSha256": "7373991ff904c780de7d0b7ebf6091f8e8b6795cd782845d5d1ff269930e3d14",
+  "afterBlob": "559e42cf87d9a5f3e1fbb72c635afe37f0e34da9",
+  "hunks": [
+   {
+    "at": 6,
+    "before": "import {beforeHotfixHandFocusSource,hotfixHandFocusIdentity} from './hotfix-hand-focus-source.mjs';",
+    "after": "import {beforeHotfixDetailReentrySource,hotfixDetailReentryIdentity} from './hotfix-detail-reentry-source.mjs';\nimport {beforeHotfixHandFocusSource,hotfixHandFocusIdentity} from './hotfix-hand-focus-source.mjs';"
+   },
+   {
+    "at": 527,
+    "before": " const feedback=hotfixFeedbackPublicationIdentity(path,source);\n if(feedback)return feedback;\n const hotfix=hotfixCardReadingIdentity(path,source)??hotfixHandFocusIdentity(path,source);",
+    "after": " const hotfix=hotfixDetailReentryIdentity(path,source)??hotfixFeedbackPublicationIdentity(path,source)\n  ??hotfixCardReadingIdentity(path,source)??hotfixHandFocusIdentity(path,source);"
+   },
+   {
+    "at": 536,
+    "before": " source=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,source)));",
+    "after": " const prior=beforeHotfixDetailReentrySource(path,source);\n source=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,prior)));"
+   },
+   {
+    "at": 747,
+    "before": " raw=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,raw)));",
+    "after": " raw=beforeHotfixDetailReentrySource(path,raw);\n raw=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,raw)));"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/reviewed-selection-current-source.mjs",
+  "beforeSha256": "45894eaab59735f65157d0e6a29881a21d2ad6603cc471ac1871e1adac5c306d",
+  "beforeBlob": "4aac2ca34dbfc7ee1647a93dddfdafd4297641a4",
+  "afterSha256": "e9f9d1156df5125ec6c7d074d1fd72345ea46f87c1a721784e43012060776f8e",
+  "afterBlob": "fe3a8a5b03a0d32fde952c40cecd30198084c770",
+  "hunks": [
+   {
+    "at": 19,
+    "before": "import {beforeHotfixHandFocusSource,hotfixHandFocusPriorSha256} from './hotfix-hand-focus-source.mjs';",
+    "after": "import {readCurrentDetailReentrySource} from './hotfix-detail-reentry-source.mjs';\nimport {beforeHotfixHandFocusSource,hotfixHandFocusPriorSha256} from './hotfix-hand-focus-source.mjs';"
+   },
+   {
+    "at": 85,
+    "before": "  const feedback=beforeCurrentHotfixFeedbackPublication(path,raw);",
+    "after": "  const feedback=beforeCurrentHotfixFeedbackPublication(path,readCurrentDetailReentrySource(path,raw));"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/ui-selection-current-source.mjs",
+  "beforeSha256": "e1b7edb6cab517ea15ba0111c1eace5d35addfafc81d25ed6fbc57ddb527a6a4",
+  "beforeBlob": "0d2ba8d38afb6b08f9154fd120d05da08b629c10",
+  "afterSha256": "2f48e063da26d3109685382b17eaa55fb726e8f5b68d3901354e34faf45170e5",
+  "afterBlob": "3a59cba22374ff96ae58561de609cdbca561114a",
+  "hunks": [
+   {
+    "at": 13,
+    "before": "",
+    "after": "import {readCurrentDetailReentrySource} from './hotfix-detail-reentry-source.mjs';\n"
+   },
+   {
+    "at": 799,
+    "before": " if(path===returnedReadingReplayPath)source=beforeReceipt(path,beforeReceipt(path,beforeReleaseEnemyClearance(path,beforeHotfixNeowRender(path,source)),selectionRawEntranceReplay),returnedReadingReplay);",
+    "after": " if(path===returnedReadingReplayPath){\n  source=beforeHotfixRetirementSource(path,beforeHotfixNodeDestroy(path,source));\n  source=beforeReceipt(path,beforeReceipt(path,beforeReleaseEnemyClearance(path,beforeHotfixNeowRender(path,source)),selectionRawEntranceReplay),returnedReadingReplay);\n }"
+   },
+   {
+    "at": 914,
+    "before": "  assertHotfixCardReadingCurrent(path,beforeCurrentHotfixFeedbackPublication(path,raw,'fresh current production source: '));",
+    "after": "  const detail=readCurrentDetailReentrySource(path,raw);\n  assertHotfixCardReadingCurrent(path,beforeCurrentHotfixFeedbackPublication(path,detail,'fresh current production source: '));"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/fork-preflight-source.mjs",
+  "beforeSha256": "b16719981aa904c715fe2d38794996dabb772a01115528a051cc4b1916d9258f",
+  "beforeBlob": "5c6bcb9404a2b1d6bb19dd8ed3232458011fdc0f",
+  "afterSha256": "75637efab02643cc97c3cdd5c8e55d2e0d6b978c2521280822a4c2ff48446fa2",
+  "afterBlob": "36fd4134c0e41057ca31e440742c749bbb3a6543",
+  "hunks": [
+   {
+    "at": 14,
+    "before": "import {beforeVisualLegibility} from './visual-selection-source.mjs';",
+    "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeVisualLegibility} from './visual-selection-source.mjs';"
+   },
+   {
+    "at": 1720,
+    "before": "   raw=beforeHotfixRetirementSource(path,input);\n   assert.notStrictEqual(raw,input,'fresh complete integration source: '+path);",
+    "after": "   const prior=beforeHotfixNodeDestroy(path,input);\n   assert.notStrictEqual(prior,input,'fresh complete integration source: '+path);\n   raw=beforeHotfixRetirementSource(path,prior);\n   assert.notStrictEqual(raw,prior,'fresh complete integration source: '+path);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/hotfix-node-destroy-source.mjs",
+  "beforeSha256": "62a330e8325f16175447ad421c6498ef25a1e11512a360620c8a879bb7db8042",
+  "beforeBlob": "37984167bee18797a43b23b2a36cdcf8eee0dcdd",
+  "afterSha256": "fddb46d4b7a38cd7f3d75e0930dcabe7463fde0e09013de736c8541be6fb8d73",
+  "afterBlob": "cbd740671f1a8858447a6efbcc5b628dc80a540d",
+  "hunks": [
+   {
+    "at": 291,
+    "before": " }",
+    "after": " },\n \"tests/helpers/replay-reviewed-selection.mjs\": {\n  \"path\": \"tests/helpers/replay-reviewed-selection.mjs\",\n  \"beforeSha256\": \"11050a9a7a6e5745e79a47812a5bca202bb72ffb299bcc2513909d7fb1cdca5d\",\n  \"beforeBlob\": \"d1d2fc39ca847a6335c0bfdfe74b8d89c28091b5\",\n  \"afterSha256\": \"feab866888dfc583417e08914d2c2b6b72df2a4204240e887acab9b9e4395950\",\n  \"afterBlob\": \"56132dfd15d96258319c7d0bd51c592a288e2cd7\",\n  \"hunks\": [\n   {\n    \"at\": 0,\n    \"before\": \"import assert from 'node:assert/strict';\",\n    \"after\": \"import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\\nimport assert from 'node:assert/strict';\"\n   },\n   {\n    \"at\": 32,\n    \"before\": \"export function readSelectionProductionOwners(read,readOwner){\\n read=readCurrentNeowSource(readCurrentRetirementSource(read));\\n const readEntrance=chapterEvidenceCurrentRead(checkedSelectionEntranceRead(read,(path,raw)=>{\",\n    \"after\": \"export function readSelectionProductionOwners(read,readOwner){\\n read=readCurrentNeowSource(readCurrentRetirementSource(readCurrentNodeDestroy(read)));\\n const readEntrance=chapterEvidenceCurrentRead(checkedSelectionEntranceRead(read,(path,raw)=>{\"\n   }\n  ]\n }"
+   }
+  ]
+ }
+]);
+
+const rewardClosureContinuation=Object.freeze({
+ "path": "tests/helpers/release-closure-fixture-source.mjs",
+ "beforeSha256": "89e5cfe12596715c911218402fa1ce07548f17534f16e79f9593a5ec6c90198d",
+ "beforeBlob": "9dda7e50e6771993fdc34d0577d12d84e06b1f50",
+ "afterSha256": "7026361a09f8b262694d9a33b36e7782f6e0c005eefecc76c0aea285428aefc1",
+ "afterBlob": "48b8a12593fca77ab55f3ec960d987ee03e6017b",
  "hunks": [
   {
-   "at": 13,
-   "before": "import {beforeHotfixRetirementSource,currentHudDeckPredecessor} from './hotfix-retirement-source.mjs';\nimport {beforeVisualLegibility} from './visual-selection-source.mjs';",
-   "after": "import {beforeHotfixRetirementSource,currentHudDeckPredecessor} from './hotfix-retirement-source.mjs';\nimport {beforeIntegrationPrTargets} from './integration-pr-targets-source.mjs';\nimport {beforeVisualLegibility} from './visual-selection-source.mjs';"
+   "at": 0,
+   "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport assert from 'node:assert/strict';\nimport {beforeHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';",
+   "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';\nimport {beforeHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';"
   },
   {
-   "at": 119,
+   "at": 2600,
+   "before": "}\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixNodeDestroy(path,raw);\n raw=beforeHotfixFeedbackPublication(path,raw);",
+   "after": "}\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixRewardAnimation(path,raw);\n raw=beforeHotfixNodeDestroy(path,raw);\n raw=beforeHotfixFeedbackPublication(path,raw);"
+  }
+ ]
+});
+const rewardSelectionContinuation=Object.freeze({
+ "path": "tests/helpers/reviewed-selection-current-source.mjs",
+ "beforeSha256": "e9f9d1156df5125ec6c7d074d1fd72345ea46f87c1a721784e43012060776f8e",
+ "beforeBlob": "fe3a8a5b03a0d32fde952c40cecd30198084c770",
+ "afterSha256": "1fdb8dceded29f78c68e629a450d5369bb4dac64618ea471d69e9692c20703f3",
+ "afterBlob": "93a9c0a25db1d3063538ce897967418f8d6eb873",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';\nimport {beforeCurrentHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';",
+   "after": "import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';\nimport {beforeCurrentHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';"
+  },
+  {
+   "at": 84,
+   "before": " const readRuntime=(path,...args)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,...args));\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,readCurrentDetailReentrySource(path,raw));\n  const reading=beforeHotfixCardReadingSource(path,feedback);\n  if(hotfixCardReadingOwns(path))assert.notEqual(reading,feedback,'fresh current production owner: '+path);",
+   "after": " const readRuntime=(path,...args)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,...args));\n  const reward=beforeCurrentHotfixRewardAnimation(path,raw);\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,readCurrentDetailReentrySource(path,reward));\n  const reading=beforeHotfixCardReadingSource(path,feedback);\n  if(hotfixCardReadingOwns(path))assert.notEqual(reading,feedback,'fresh current production owner: '+path);"
+  }
+ ]
+});
+const rewardClearanceContinuation=Object.freeze({
+ "path": "tests/helpers/release-enemy-clearance-source.mjs",
+ "beforeSha256": "7373991ff904c780de7d0b7ebf6091f8e8b6795cd782845d5d1ff269930e3d14",
+ "beforeBlob": "559e42cf87d9a5f3e1fbb72c635afe37f0e34da9",
+ "afterSha256": "f3dc0dcf9f63b00be4534ed11eecb4f66b84c6843a4ba82ef2cb90e157311839",
+ "afterBlob": "1e45e7ecc000335d5eb8e95b0c8af6b5063b818d",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import assert from 'node:assert/strict';\nimport {beforeHotfixFeedbackPublication,hotfixFeedbackPublicationIdentity} from './hotfix-feedback-publication-source.mjs';\nimport {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';",
+   "after": "import assert from 'node:assert/strict';\nimport {beforeHotfixRewardAnimation,hotfixRewardAnimationIdentity} from './hotfix-reward-animation-source.mjs';\nimport {beforeHotfixFeedbackPublication,hotfixFeedbackPublicationIdentity} from './hotfix-feedback-publication-source.mjs';\nimport {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';"
+  },
+  {
+   "at": 526,
+   "before": "\nexport function releaseEnemyClearanceIdentity(path,source) {\n const hotfix=hotfixDetailReentryIdentity(path,source)??hotfixFeedbackPublicationIdentity(path,source)\n  ??hotfixCardReadingIdentity(path,source)??hotfixHandFocusIdentity(path,source);",
+   "after": "\nexport function releaseEnemyClearanceIdentity(path,source) {\n const reward=hotfixRewardAnimationIdentity(path,source);\n if(reward)return reward;\n const hotfix=hotfixDetailReentryIdentity(path,source)??hotfixFeedbackPublicationIdentity(path,source)\n  ??hotfixCardReadingIdentity(path,source)??hotfixHandFocusIdentity(path,source);"
+  },
+  {
+   "at": 537,
+   "before": "\nexport function releaseEnemyClearanceStage(path,source) {\n const prior=beforeHotfixDetailReentrySource(path,source);\n source=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,prior)));",
+   "after": "\nexport function releaseEnemyClearanceStage(path,source) {\n source=beforeHotfixRewardAnimation(path,source);\n const prior=beforeHotfixDetailReentrySource(path,source);\n source=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,prior)));"
+  },
+  {
+   "at": 749,
+   "before": "\nexport function beforeReleaseEnemyClearance(path,raw) {\n raw=beforeHotfixDetailReentrySource(path,raw);\n raw=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,raw)));",
+   "after": "\nexport function beforeReleaseEnemyClearance(path,raw) {\n raw=beforeHotfixRewardAnimation(path,raw);\n raw=beforeHotfixDetailReentrySource(path,raw);\n raw=beforeHotfixHandFocusSource(path,beforeHotfixCardReadingSource(path,beforeHotfixFeedbackPublication(path,raw)));"
+  }
+ ]
+});
+const rewardEntranceContinuation=Object.freeze({
+ "path": "tests/helpers/ui-selection-current-source.mjs",
+ "beforeSha256": "2f48e063da26d3109685382b17eaa55fb726e8f5b68d3901354e34faf45170e5",
+ "beforeBlob": "3a59cba22374ff96ae58561de609cdbca561114a",
+ "afterSha256": "4aeca23dcdd80b149e7f7ee23ff8aa6813d07e42d1f0330c492ce50388022ed9",
+ "afterBlob": "03382297d8eed2362c33a8c7a692d2a6fbdf5061",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport assert from 'node:assert/strict';\nimport {beforeCurrentHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';",
+   "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';\nimport {beforeCurrentHotfixFeedbackPublication} from './hotfix-feedback-publication-source.mjs';"
+  },
+  {
+   "at": 913,
+   "before": " const readCurrent=(path,encoding)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,encoding));\n  const detail=readCurrentDetailReentrySource(path,raw);\n  assertHotfixCardReadingCurrent(path,beforeCurrentHotfixFeedbackPublication(path,detail,'fresh current production source: '));\n  return project(path,raw);",
+   "after": " const readCurrent=(path,encoding)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,encoding));\n  const reward=beforeCurrentHotfixRewardAnimation(path,raw,'fresh current production source: ');\n  const detail=readCurrentDetailReentrySource(path,reward);\n  assertHotfixCardReadingCurrent(path,beforeCurrentHotfixFeedbackPublication(path,detail,'fresh current production source: '));\n  return project(path,raw);"
+  }
+ ]
+});
+const mobileShopNodeContinuation=Object.freeze({
+ "path": "tests/helpers/hotfix-node-destroy-source.mjs",
+ "beforeSha256": "fddb46d4b7a38cd7f3d75e0930dcabe7463fde0e09013de736c8541be6fb8d73",
+ "beforeBlob": "cbd740671f1a8858447a6efbcc5b628dc80a540d",
+ "afterSha256": "b995818d5e17a0ccb5484b37206c7b75eb5e6ac99ce4ded86910c9798148f2f8",
+ "afterBlob": "b0ee88a4c04b3aa626d8dd4e9d83455cf4a6e4d1",
+ "hunks": [
+  {
+   "at": 312,
+   "before": "\nexport function beforeHotfixNodeDestroy(path,raw){\n const row=Object.hasOwn(receipts,path)?receipts[path]:undefined;\n if(!row)return raw;",
+   "after": "\n// The mobile selection-only refresh precedes the Node retirement projection.\nconst mobileShopReceipts=Object.freeze({\n \"src/lua/abyss_node_ui_feedback.lua\": {\n  \"path\": \"src/lua/abyss_node_ui_feedback.lua\",\n  \"beforeSha256\": \"823871e513e0b79ebd178657845fb95cd9e355766a94cabb8d9b0c49e1bc88c3\",\n  \"beforeBlob\": \"3ec56f6f2a1cfeaea040b612381823b39fe9184b\",\n  \"afterSha256\": \"c87986f3b68118e912a6966a8c632b096473fc6dca4003faa9a9cea090ec866f\",\n  \"afterBlob\": \"e53f5f4dbf55c8904c89477bf7ebd3be76c8d57d\",\n  \"hunks\": [\n   {\n    \"at\": 271,\n    \"before\": \"\\n    function ctx.resetButtons()\\n        if not ctx.nativeAlive() then return false end\\n        ctx.rewardDetail:reset()\",\n    \"after\": \"\\n    function ctx.resetButtons(onlyActive)\\n        if not ctx.nativeAlive() then return false end\\n        local hover,press=ctx.buttonHover,ctx.buttonPress\\n        ctx.rewardDetail:reset()\"\n   },\n   {\n    \"at\": 278,\n    \"before\": \"        ctx.cardInspection:reset()\\n        for _, look in pairs(buttonLooks) do ctx.paintButton(look.box) end\\n        return ctx.nativeAlive()\",\n    \"after\": \"        ctx.cardInspection:reset()\\n        if onlyActive then\\n            if hover then ctx.paintButton(hover) end\\n            if press and press.box~=hover then ctx.paintButton(press.box) end\\n        else\\n            for _, look in pairs(buttonLooks) do ctx.paintButton(look.box) end\\n        end\\n        return ctx.nativeAlive()\"\n   }\n  ]\n },\n \"src/lua/abyss_node_ui_shop.lua\": {\n  \"path\": \"src/lua/abyss_node_ui_shop.lua\",\n  \"beforeSha256\": \"26d18670459205f4e56c4d7cd7ddddf8598448e0464e684f876aa35371ae95fd\",\n  \"beforeBlob\": \"29041276293e3aa094acca75ec631d87daeb371e\",\n  \"afterSha256\": \"52c96087e7175caaf7786a707e3d37b1ccb808cbe0878ab5bfe62d4dde3cef13\",\n  \"afterBlob\": \"ab7aed77b426a1593cc76d8d2be923abf61ce1b4\",\n  \"hunks\": [\n   {\n    \"at\": 253,\n    \"before\": \"\\n    ctx.shopSelection = ShopSelection.new(ctx.self, ctx.child('shopView'), ctx.options)\\n    ctx.renderShop,ctx.shopQuoteCurrent,ctx.invalidateShopVisuals,ctx.prepareShop,ctx.shopVisualsReady=ShopUI.new(ctx.self,{\\n        deferHiddenProducts=ctx.options.deferHiddenShopProducts,\",\n    \"after\": \"\\n    local refreshFocus\\n    local function refreshSelection(previous)\\n        local self=ctx.self\\n        local actions=self.actions\\n        if not ctx.resetButtons(true) or self.actions~=actions then return end\\n        if not refreshFocus(previous) then self:render();return end\\n        if not ctx.nativeAlive() or self.actions~=actions then return end\\n        ctx.shopSelection:refresh(ctx.action)\\n        if not ctx.nativeAlive() or self.actions~=actions then return end\\n        ctx.refreshNodeNotice(self.view.node,true,'','shopView')\\n        if not ctx.nativeAlive() or self.actions~=actions then return end\\n        local backLabel,confirmLabel,enabled,buy,_,observe=ctx.shopFooter()\\n        ctx.bindFooter(back,ctx.child('confirm'),backLabel,confirmLabel,enabled)\\n        if not ctx.nativeAlive() or self.actions~=actions then return end\\n        ctx.action('confirm',enabled,buy,nil,nil,observe)\\n        self.failed=false\\n    end\\n\\n    ctx.shopSelection = ShopSelection.new(ctx.self, panel, ctx.options, refreshSelection)\\n    ctx.renderShop,ctx.shopQuoteCurrent,ctx.invalidateShopVisuals,ctx.prepareShop,ctx.shopVisualsReady,refreshFocus=ShopUI.new(ctx.self,{\\n        deferHiddenProducts=ctx.options.deferHiddenShopProducts,\"\n   },\n   {\n    \"at\": 276,\n    \"before\": \"        child = ctx.child, product = ctx.shopControl, reuseCard = ctx.reuseShopFace, show = ctx.show, state = ctx.state, ink = ctx.ink, picture = ctx.picture,relicPicture=ctx.relicPicture,\\n        fillCard = ctx.fillCard, cardName = ctx.cardName, relicName = ctx.relicName, relicText = ctx.relicText,\\n        action = ctx.action, pageArrows = ctx.pageArrows,\",\n    \"after\": \"        child = ctx.child, product = ctx.shopControl, reuseCard = ctx.reuseShopFace, show = ctx.show, state = ctx.state, ink = ctx.ink, picture = ctx.picture,relicPicture=ctx.relicPicture,\\n        fillCard = ctx.fillCard, tint = ctx.tint, live = ctx.nativeAlive, cardName = ctx.cardName, relicName = ctx.relicName, relicText = ctx.relicText,\\n        action = ctx.action, pageArrows = ctx.pageArrows,\"\n   }\n  ]\n },\n \"src/lua/abyss_shop_selection.lua\": {\n  \"path\": \"src/lua/abyss_shop_selection.lua\",\n  \"beforeSha256\": \"6a7bfd7854b7323f0b01dbf3d8c5983756103f6b1d7ff6a57cda61c1774d2d93\",\n  \"beforeBlob\": \"cd00c18d54c5d7e7f4d607ba2974764737e9dfdc\",\n  \"afterSha256\": \"c0d42caa7da2f28dc6b9628d1046f9cdd1a2966f7693306aee6b5d500ccec508\",\n  \"afterBlob\": \"84eeaa59e3046d0b665ec51bb5b769c345ea01bb\",\n  \"hunks\": [\n   {\n    \"at\": 71,\n    \"before\": \"\\nfunction M.new(owner, root, options)\\n    local state = { entries = {}, scales = {}, revision = 0 }\",\n    \"after\": \"\\nfunction M.new(owner, root, options, refreshSelection)\\n    local state = { entries = {}, scales = {}, revision = 0 }\"\n   },\n   {\n    \"at\": 75,\n    \"before\": \"    local function mobile() return options.touchScreen and options.touchScreen() == true end\\n    local function current(q)\",\n    \"after\": \"    local function mobile() return options.touchScreen and options.touchScreen() == true end\\n    local function refresh(previous)\\n        if mobile() and refreshSelection then refreshSelection(previous)\\n        else owner:render() end\\n    end\\n    local function current(q)\"\n   },\n   {\n    \"at\": 131,\n    \"before\": \"            end\\n            if q.category~='potions' and state.selected and state.selected.key==key then\\n                state.selected = nil\",\n    \"after\": \"            end\\n            local previous=state.selected\\n            if q.category~='potions' and previous and previous.key==key then\\n                state.selected = nil\"\n   },\n   {\n    \"at\": 138,\n    \"before\": \"            owner.notice=not q.purchasable and q.reason or ''\\n            owner:render()\\n            return true\",\n    \"after\": \"            owner.notice=not q.purchasable and q.reason or ''\\n            refresh(previous)\\n            return true\"\n   },\n   {\n    \"at\": 150,\n    \"before\": \"        return callbacks(key,identity)\\n    end\",\n    \"after\": \"        return callbacks(key,identity)\\n    end\\n    function state:refresh(action)\\n        if self.resetOutside then self.resetOutside() end\\n        self.revision=self.revision+1\\n        self.focus,self.dirty=nil,true\\n        for key,quote in pairs(self.entries) do\\n            local prior=owner.actions[key]\\n            local invoke,observe=callbacks(key,quote.identity)\\n            action(key,prior.enabled,invoke,prior.reason,prior.poor,prior.observe and observe)\\n        end\\n        self:paint(0)\\n    end\"\n   },\n   {\n    \"at\": 182,\n    \"before\": \"    function state:cancel()\\n        if not self.selected then return false end\\n        self:clear(); owner:render(); return true\\n    end\",\n    \"after\": \"    function state:cancel()\\n        local previous=self.selected\\n        if not previous then return false end\\n        self:clear(); refresh(previous); return true\\n    end\"\n   }\n  ]\n },\n \"src/lua/abyss_shop_ui.lua\": {\n  \"path\": \"src/lua/abyss_shop_ui.lua\",\n  \"beforeSha256\": \"caa2a9e292c671e8caccda3c04905bad9f930b53bb5c52d14491452845b7cb1c\",\n  \"beforeBlob\": \"e7956c45a252b2595fb5af636b56e3a12d4a4581\",\n  \"afterSha256\": \"6249f8a691bdc8268a051e9dd05b54586e73d4357e9c28d0b230438308c42b58\",\n  \"afterBlob\": \"4bc13264602c4a413878efc8a483a830ebb083e8\",\n  \"hunks\": [\n   {\n    \"at\": 5,\n    \"before\": \"local Theme = require(\\\"abyss_theme\\\")\\nlocal number = require(\\\"abyss_numbers\\\").integer\",\n    \"after\": \"local Theme = require(\\\"abyss_theme\\\")\\nlocal CardSkin = require('abyss_card_skin')\\nlocal number = require(\\\"abyss_numbers\\\").integer\"\n   },\n   {\n    \"at\": 112,\n    \"before\": \"\\n    local selectedCards = {}\\n    local function paintCardSlot(box, price, offer, availability, selected)\\n        fillCard(box, offer.id, offer.upgraded==true, { dim = offer.sold or availability.poor or offer.unavailable,\\n            veil = offer.sold, stamp = cardStamp(offer), reason = cardStamp(offer) or availability.poor and '金币不足' or nil,\\n            selected = selected, templateKind = 'attack', shop = true })\\n        if offer.unavailable then writeMissingCard(box, offer) end\",\n    \"after\": \"\\n    local selectedCards,cardFaces = {},{}\\n    local function paintCardSlot(slot, box, price, offer, availability, selected)\\n        local dim=offer.sold or availability.poor or offer.unavailable\\n        local display=self.presentation[offer.id]\\n        local definition=fillCard(box, offer.id, offer.upgraded==true, { dim = dim,\\n            veil = offer.sold, stamp = cardStamp(offer), reason = cardStamp(offer) or availability.poor and '金币不足' or nil,\\n            selected = selected, templateKind = 'attack', shop = true })\\n        cardFaces[slot]={box=box,definition=definition,dim=dim,display=display,nativeArt=display and display.nativeArt}\\n        if offer.unavailable then writeMissingCard(box, offer) end\"\n   },\n   {\n    \"at\": 134,\n    \"before\": \"        if paint then show(box, offer ~= nil);show(price, offer ~= nil) end\\n        if not offer then return end\\n        local availability = offerState(offer)\",\n    \"after\": \"        if paint then show(box, offer ~= nil);show(price, offer ~= nil) end\\n        if not offer then cardFaces[i]=nil;return end\\n        local availability = offerState(offer)\"\n   },\n   {\n    \"at\": 140,\n    \"before\": \"        elseif paint or selectedCards[i] ~= selected then\\n            paintCardSlot(box, price, offer, availability, selected)\\n            selectedCards[i] = selected\",\n    \"after\": \"        elseif paint or selectedCards[i] ~= selected then\\n            paintCardSlot(i, box, price, offer, availability, selected)\\n            selectedCards[i] = selected\"\n   },\n   {\n    \"at\": 346,\n    \"before\": \"        if offer then\\n            paintCardSlot(box,price,offer,offerState(offer),false)\\n        end\",\n    \"after\": \"        if offer then\\n            paintCardSlot(slot,box,price,offer,offerState(offer),false)\\n        end\"\n   },\n   {\n    \"at\": 355,\n    \"before\": \"\\n    local function invalidate()\\n        previousRun, previousNode, previousQuote, bound, warming = nil,nil,nil,nil,nil\\n    end\\n    return render, current, invalidate, prepare, function()return warming==nil end\\nend\",\n    \"after\": \"\\n    local function currentFaces(binding)\\n        local ready=true\\n        for i,offer in ipairs(binding.view.node.cards) do\\n            local box=ui.product('card'..i)\\n            if not ui.live(shop) or bound~=binding then return false end\\n            local face,display=cardFaces[i],self.presentation[offer.id]\\n            if not face or face.box~=box or not ui.live(box)\\n                or face.display~=display or face.nativeArt~=(display and display.nativeArt) then\\n                selectedCards[i],ready=nil,false\\n            end\\n        end\\n        return ready\\n    end\\n\\n    local function paintFocus(binding,q,selected)\\n        if not q or q.category~='cards' then return end\\n        local face=cardFaces[q.slot]\\n        local box,definition=face.box,face.definition\\n        local function current()\\n            return bound==binding and self.actions==binding.actions and ui.live(box)\\n        end\\n        if not CardSkin.paintFocus(box,definition,selected,ui.tint,current) and current() then\\n            local border=box:GetChild('border')\\n            if current() and ui.live(border) then\\n                ui.tint(border,selected and C.goldBright or face.dim and C.line or C.rarity[definition.rarity] or C.line)\\n            end\\n        end\\n        if current() then selectedCards[q.slot]=selected end\\n    end\\n\\n    local function refreshFocus(previous)\\n        if warming or not self.visible or not self.shopOpen or self.mode~='main' or not current() then return false end\\n        local binding=bound\\n        if not currentFaces(binding) then return false end\\n        paintFocus(binding,previous,false)\\n        if ui.live(shop) and bound==binding then paintFocus(binding,selection.selected,true) end\\n        return true\\n    end\\n\\n    local function invalidate()\\n        previousRun, previousNode, previousQuote, bound, warming = nil,nil,nil,nil,nil\\n        cardFaces={}\\n    end\\n    return render, current, invalidate, prepare, function()return warming==nil end, refreshFocus\\nend\"\n   }\n  ]\n },\n \"tests/lua/shop_selection.lua\": {\n  \"path\": \"tests/lua/shop_selection.lua\",\n  \"beforeSha256\": \"b7f8ad7af3fea2589e80df4afa07489ed39e5a54f33e6aeb46b7e9890fbba8bd\",\n  \"beforeBlob\": \"51ef81a9cd20af32642f87f7e0b04016872316df\",\n  \"afterSha256\": \"d9c044005ed74044706293977fc3f9c2d150a3a14330786fe5e26fb266b2892b\",\n  \"afterBlob\": \"a3dd8c6af1eebea10e6ff562ec2730baf753c2cf\",\n  \"hunks\": [\n   {\n    \"at\": 351,\n    \"before\": \"\",\n    \"after\": \"\\nlocal function selectionWork()\\n local ui,get,_,tap=setup(true)\\n local stable=countSameWrites(get,2,7)\\n local project,projectRoom,definition=Nodes.view,Nodes.roomView,Combat.cardDefinition\\n local projects,definitions=0,0\\n Nodes.view=function(...) projects=projects+1;return project(...) end\\n Nodes.roomView=function(...) projects=projects+1;return projectRoom(...) end\\n Combat.cardDefinition=function(...) definitions=definitions+1;return definition(...) end\\n assert(tap('shopView/card1',1))\\n assert(tap('back',2))\\n Nodes.view,Nodes.roomView,Combat.cardDefinition=project,projectRoom,definition\\n assert(not get('confirm').visible and get('back/label').text=='关闭')\\n print(('AUD-05 mobile select + cancel: %d node projections, %d card definitions, unchanged slots %d writes')\\n  :format(projects,definitions,stable.total))\\n return projects+definitions+stable.total\\nend\\n\\n\\ntest('AUD-05 mobile selection and cancellation skip unchanged shelf work',function()\\n assert(selectionWork()==0,'mobile shop interaction repeated unchanged shelf work')\\nend)\\n\\ntest('selection falls back to the shelf renderer after a different offer changes',function()\\n local ui,get,_,tap=setup(true)\\n local run=ui.run\\n local before=ui.actions['shopView/card2'].handler\\n local offer=run.nodeFlow.cards[2]\\n offer.price=offer.price+7\\n assert(tap('shopView/card1',1))\\n assert(get('shopView/price2/value').text==tostring(offer.price))\\n assert(not before(),'previous price is not an actionable quote')\\n assert(tap('shopView/card2',2))\\n assert(get('confirm/label').text=='购买 · '..offer.price)\\n assert(tap('confirm',3));assert(get('shopView/price2/value').text=='已售出')\\nend)\\n\\ntest('replacing the shelf list rebinds confirmation even when every offer is unchanged',function()\\n local ui,_,_,tap=setup(true)\\n local run,flow=ui.run,ui.run.nodeFlow\\n flow.cards={table.unpack(flow.cards)}\\n local gold,price=run.gold,flow.cards[1].price\\n assert(tap('shopView/card1',1))\\n assert(tap('confirm',2),'fresh confirmation must use the current shelf list')\\n assert(run.gold==gold-price and run.nodeFlow.cards[1].sold)\\nend)\\n\\ntest('a native art binding invalidates the selection-only refresh',function()\\n local ui,get,_,tap=setup(true)\\n local cards=require('abyss_card_display')\\n local id=ui.run.nodeFlow.cards[2].id\\n local metadata={cardId=id,runtime=true}\\n local before=ui.presentation[id].nativeArt\\n local write,painted=cards.writeNativeArt,false\\n cards.writeNativeArt=function(box,definition,art,...)\\n  if box==get('shopView/card2') and art==metadata then painted=true end\\n  return write(box,definition,art,...)\\n end\\n cards.bindNativeAssets(ui.presentation,{[id]=metadata})\\n local accepted=tap('shopView/card1',1)\\n cards.writeNativeArt,ui.presentation[id].nativeArt=write,before\\n assert(accepted and painted,'fresh art on an unselected slot must be submitted')\\nend)\\n\\ntest('selection chrome matches a full shelf render and old confirmations stay stale',function()\\n local ui,get,_,tap=setup(true)\\n local border=get('shopView/card1/border')\\n local resting=border.imageColor\\n assert(tap('shopView/card1',1))\\n local focused=border.imageColor\\n assert(focused~=resting and get('shopView/card1/glow').visible)\\n ui:render();same(focused,border.imageColor)\\n local stale=ui.actions.confirm.handler\\n assert(tap('back',2));same(resting,border.imageColor)\\n assert(tap('shopView/card1',3))\\n assert(not stale(),'an old confirmation must not regain its quote after reselecting the same card')\\n assert(tap('back',4))\\nend)\\n\\ntest('mobile focus stops reading a control after the Node UI retires',function()\\n local ui,get,emit=setup(true)\\n local card=get('shopView/card1')\\n emit('shopView/card1','down',71)\\n emit('shopView/card1','up',71)\\n local read=card.GetChild\\n local retired,invalidReads=false,0\\n function card:GetChild(name)\\n   local child=read(self,name)\\n   if name=='border' then\\n     self.GetChild=read\\n     ui:onEngineDestroy()\\n     retired=ui.destroyed and ui.run==nil\\n     self.alive=false\\n     self.GetChild=function()invalidReads=invalidReads+1;error('shop focus native read after retirement')end\\n   end\\n   return child\\n end\\n local ok,why=pcall(emit,'shopView/card1','click',71)\\n assert(retired and invalidReads==0 and ok,'focus paint kept reading after the shop owner retired')\\nend)\\n\\ntest('a fresh mobile touch buys the actual Courier replacement once',function()\\n local ui,get,emit,tap=setup(true);local run=ui.run\\n run.relics[#run.relics+1]='courier';ui:render()\\n local first=run.nodeFlow.cards[1]\\n assert(tap('shopView/card1',1));local stale=ui.actions.confirm.handler\\n emit('confirm','down',2)\\n assert(Nodes.buyCardSlot(run,1))\\n local replacement=run.nodeFlow.cards[1]\\n assert(replacement~=first and not replacement.sold)\\n local gold,deck=run.gold,#run.deck\\n ui:update(.02)\\n emit('confirm','up',2);assert(not emit('confirm','click',2))\\n assert(not stale())\\n assert(run.gold==gold and #run.deck==deck)\\n assert(tap('shopView/card1',3));assert(tap('back',4))\\n assert(run.gold==gold and #run.deck==deck)\\n assert(tap('shopView/card1',5))\\n assert(get('confirm/label').text=='购买 · '..replacement.price)\\n local confirm=ui.actions.confirm.handler\\n assert(tap('confirm',6))\\n assert(run.gold==gold-replacement.price and #run.deck==deck+1)\\n assert(run.deck[#run.deck].cardId==replacement.id)\\n assert(not confirm() and not emit('confirm','click',6))\\n assert(run.gold==gold-replacement.price and #run.deck==deck+1)\\nend)\\n\"\n   }\n  ]\n }\n});\n\nexport function beforeHotfixMobileShop(path,raw){\n return restoreNodeSource(path,raw,Object.hasOwn(mobileShopReceipts,path)?mobileShopReceipts[path]:undefined);\n}\n\nfunction restoreNodeSource(path,raw,row){\n if(!row)return raw;"
+  },
+  {
+   "at": 459,
+   "before": " assert(exactSourceMatches(prior,{sha256:row.beforeSha256,gitBlob:row.beforeBlob}),\n  'exact previous native Node owner: '+path);\n const restored=source===lf?prior:prior.replaceAll('\\n','\\r\\n');\n return buffered?Buffer.from(restored):restored;\n}",
+   "after": " assert(exactSourceMatches(prior,{sha256:row.beforeSha256,gitBlob:row.beforeBlob}),\n  'exact previous Node or shop source: '+path);\n const restored=source===lf?prior:prior.replaceAll('\\n','\\r\\n');\n return buffered?Buffer.from(restored):restored;\n}\n\nexport function beforeHotfixNodeDestroy(path,raw){\n const mobile=beforeHotfixMobileShop(path,raw);\n return restoreNodeSource(path,mobile,Object.hasOwn(receipts,path)?receipts[path]:undefined);\n}"
+  },
+  {
+   "at": 472,
+   "before": "  const raw=read(path,...args);\n  if(!path.startsWith('src/lua/')||!Object.hasOwn(receipts,path))return raw;\n  const prior=beforeHotfixNodeDestroy(path,raw);\n  assert.notStrictEqual(prior,raw,'fresh current production owner: '+path+' (production source)');\n  return prior;",
+   "after": "  const raw=read(path,...args);\n  if(!path.startsWith('src/lua/'))return raw;\n  const current=beforeHotfixMobileShop(path,raw);\n  if(Object.hasOwn(mobileShopReceipts,path))\n   assert.notStrictEqual(current,raw,'fresh current production owner: '+path+' (mobile shop)');\n  if(!Object.hasOwn(receipts,path))return current;\n  const prior=restoreNodeSource(path,current,receipts[path]);\n  assert.notStrictEqual(prior,current,'fresh current production owner: '+path+' (production source)');\n  return prior;"
+  }
+ ]
+});
+
+const cardChoiceReplayContinuations=Object.freeze([
+ {
+  "path": "tests/helpers/release-enemy-clearance-source.mjs",
+  "beforeSha256": "f3dc0dcf9f63b00be4534ed11eecb4f66b84c6843a4ba82ef2cb90e157311839",
+  "beforeBlob": "1e45e7ecc000335d5eb8e95b0c8af6b5063b818d",
+  "afterSha256": "29b26d99a1b4cd13a0119835ab4781d9965690db1c871524eccb6680d0d362d8",
+  "afterBlob": "3d7c73d9658916e485b3371d59ad7d0fc0028441",
+  "hunks": [
+   {
+    "at": 8,
+    "before": "import {beforeHotfixHandFocusSource,hotfixHandFocusIdentity} from './hotfix-hand-focus-source.mjs';",
+    "after": "import {beforeHotfixCardChoiceSource,hotfixCardChoiceIdentity} from './hotfix-card-choice-source.mjs';\nimport {beforeHotfixHandFocusSource,hotfixHandFocusIdentity} from './hotfix-hand-focus-source.mjs';"
+   },
+   {
+    "at": 531,
+    "before": " const hotfix=hotfixDetailReentryIdentity(path,source)??hotfixFeedbackPublicationIdentity(path,source)",
+    "after": " const hotfix=hotfixCardChoiceIdentity(path,source)??hotfixDetailReentryIdentity(path,source)??hotfixFeedbackPublicationIdentity(path,source)"
+   },
+   {
+    "at": 541,
+    "before": " const prior=beforeHotfixDetailReentrySource(path,source);",
+    "after": " const prior=beforeHotfixDetailReentrySource(path,beforeHotfixCardChoiceSource(path,source));"
+   },
+   {
+    "at": 753,
+    "before": " raw=beforeHotfixDetailReentrySource(path,raw);",
+    "after": " raw=beforeHotfixDetailReentrySource(path,beforeHotfixCardChoiceSource(path,raw));"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/reviewed-selection-current-source.mjs",
+  "beforeSha256": "1fdb8dceded29f78c68e629a450d5369bb4dac64618ea471d69e9692c20703f3",
+  "beforeBlob": "93a9c0a25db1d3063538ce897967418f8d6eb873",
+  "afterSha256": "9d76ea87b15a15a9d2fc2d0dd358c923c46a7fb22c5d566c9ffff154c799c7ef",
+  "afterBlob": "a7809d5010fd5c95684550a4b514b22ba43d1013",
+  "hunks": [
+   {
+    "at": 21,
+    "before": "import {beforeHotfixHandFocusSource,hotfixHandFocusPriorSha256} from './hotfix-hand-focus-source.mjs';",
+    "after": "import {readCurrentCardChoiceSource} from './hotfix-card-choice-source.mjs';\nimport {beforeHotfixHandFocusSource,hotfixHandFocusPriorSha256} from './hotfix-hand-focus-source.mjs';"
+   },
+   {
+    "at": 87,
+    "before": "  const reward=beforeCurrentHotfixRewardAnimation(path,raw);",
+    "after": "  const choice=readCurrentCardChoiceSource(path,raw);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/ui-selection-current-source.mjs",
+  "beforeSha256": "4aeca23dcdd80b149e7f7ee23ff8aa6813d07e42d1f0330c492ce50388022ed9",
+  "beforeBlob": "03382297d8eed2362c33a8c7a692d2a6fbdf5061",
+  "afterSha256": "3f5252ff9ca423293bfe7730c5ed7352e5b1f12125ffe8eddaacba90ff7e7252",
+  "afterBlob": "6a0f5b6b2bf526ed262076e39ae677f6d2fdb825",
+  "hunks": [
+   {
+    "at": 15,
+    "before": "",
+    "after": "import {readCurrentCardChoiceSource} from './hotfix-card-choice-source.mjs';\n"
+   },
+   {
+    "at": 916,
+    "before": "  const reward=beforeCurrentHotfixRewardAnimation(path,raw,'fresh current production source: ');",
+    "after": "  const choice=readCurrentCardChoiceSource(path,raw);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice,'fresh current production source: ');"
+   }
+  ]
+ }
+]);
+
+// Restore the reviewed upstream helper before composing archived Node and HUD proofs.
+const o2ForkPreflightReplay=Object.freeze({
+ "path": "tests/helpers/fork-preflight-source.mjs",
+ "beforeSha256": "75637efab02643cc97c3cdd5c8e55d2e0d6b978c2521280822a4c2ff48446fa2",
+ "beforeBlob": "36fd4134c0e41057ca31e440742c749bbb3a6543",
+ "afterSha256": "20fdb16ab87b6faa369e058e156e3506ce9686cb3fb7822f118c45d7389729d3",
+ "afterBlob": "5cb357b6e10ad0a8d7ca7abf650bec749470029d",
+ "hunks": [
+  {
+   "at": 14,
+   "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeVisualLegibility} from './visual-selection-source.mjs';",
+   "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeIntegrationPrTargets} from './integration-pr-targets-source.mjs';\nimport {beforeVisualLegibility} from './visual-selection-source.mjs';"
+  },
+  {
+   "at": 120,
    "before": "export function beforeForkPush(path,source){\n source=prePosix16ReceiptSource(path,source);",
    "after": "export function beforeForkPush(path,source){\n source=beforeIntegrationPrTargets(path,source);\n source=prePosix16ReceiptSource(path,source);"
   },
   {
-   "at": 150,
+   "at": 151,
    "before": " if(path!==linuxCloseoutForecast.path||typeof source!=='string')return source;\n const lf=normalize(source);",
    "after": " if(path!==linuxCloseoutForecast.path||typeof source!=='string')return source;\n source=beforeIntegrationPrTargets(path,source);\n const lf=normalize(source);"
   },
   {
-   "at": 872,
+   "at": 873,
    "before": "  assert.equal(count,1,'single added Release test: '+path);\n  const live=beforePerformanceBackflow(path,read(path,'utf8'));\n  if(kind==='lua'&&exactCurrentReleaseLuaFixture(path,live))continue;",
    "after": "  assert.equal(count,1,'single added Release test: '+path);\n  const live=beforePerformanceBackflow(path,beforeIntegrationPrTargets(path,read(path,'utf8')));\n  if(kind==='lua'&&exactCurrentReleaseLuaFixture(path,live))continue;"
   },
   {
-   "at": 908,
+   "at": 909,
    "before": " read=(path,...args)=>{\n  const source=currentPerformancePredecessor(path,readCurrent(path,...args));\n  if(Object.hasOwn(unifiedReleaseTestCurrent,path))",
    "after": " read=(path,...args)=>{\n  const source=currentPerformancePredecessor(path,beforeIntegrationPrTargets(path,readCurrent(path,...args)));\n  if(Object.hasOwn(unifiedReleaseTestCurrent,path))"
   },
   {
-   "at": 1565,
+   "at": 1566,
    "before": " if(path==='scripts/official-assets-campaign.lua'||path==='scripts/verify-delivery.mjs')\n  source=beforeReleaseClosureFixture(path,source,{reviewedBuild:true});\n source=beforeForkPush(path,source);",
    "after": " if(path==='scripts/official-assets-campaign.lua'||path==='scripts/verify-delivery.mjs')\n  source=beforeReleaseClosureFixture(path,beforeIntegrationPrTargets(path,source),{reviewedBuild:true});\n source=beforeForkPush(path,source);"
   },
   {
-   "at": 1599,
+   "at": 1600,
    "before": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture||!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";",
    "after": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture)return source;\n source=beforeIntegrationPrTargets(path,source);\n if(!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";"
   }
@@ -1521,13 +1951,25 @@ export const currentDetachedInputs=Object.freeze({
  ...Object.fromEntries(cardReadingReplayContinuations.map(row=>[row.path,row.afterSha256])),
  ...Object.fromEntries(retirementReplayContinuations.map(row=>[row.path,row.afterSha256])),
  ...Object.fromEntries(hudDeckReplayContinuations.map(row=>[row.path,row.afterSha256])),
- [hudDeckO2Replay.path]:hudDeckO2Replay.afterSha256,
- 'tests/helpers/replay-reviewed-selection.mjs':'11050a9a7a6e5745e79a47812a5bca202bb72ffb299bcc2513909d7fb1cdca5d',
+ 'tests/helpers/replay-reviewed-selection.mjs':'feab866888dfc583417e08914d2c2b6b72df2a4204240e887acab9b9e4395950',
  [feedbackClosureContinuation.path]:feedbackClosureContinuation.afterSha256,
  [feedbackSelectionContinuation.path]:feedbackSelectionContinuation.afterSha256,
  [feedbackClearanceContinuation.path]:feedbackClearanceContinuation.afterSha256,
  [feedbackEntranceContinuation.path]:feedbackEntranceContinuation.afterSha256,
  'tests/helpers/hotfix-feedback-publication-source.mjs':'81422fdfa0283434b243c6431cf56d62fab2993a794de6908fa13986c1ea513d',
+ ...Object.fromEntries(nodeDestroyReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ ...Object.fromEntries(rebuildFixtureReplay.map(row=>[row.path,row.afterSha256])),
+ 'tests/helpers/hotfix-detail-reentry-source.mjs':'888ba407eee10be02022fee4cc0213427527b63d1e99823ad8fbeda8e2d26035',
+ ...Object.fromEntries(detailReentryReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ [rewardClosureContinuation.path]:rewardClosureContinuation.afterSha256,
+ [rewardSelectionContinuation.path]:rewardSelectionContinuation.afterSha256,
+ [rewardClearanceContinuation.path]:rewardClearanceContinuation.afterSha256,
+ [rewardEntranceContinuation.path]:rewardEntranceContinuation.afterSha256,
+ 'tests/helpers/hotfix-reward-animation-source.mjs':'d952a6ad5120990f20a1d4e5c2924f3c098311260a2a4867ba304f29f5ee2df2',
+ [nodePointerReplayContinuation.path]:nodePointerReplayContinuation.afterSha256,
+ 'tests/helpers/hotfix-card-choice-source.mjs':'77a0ef474a8bd90f5b37ff0be1b9cbfe1c95b95eb66a42bb3baacdb3f5cf75cf',
+ ...Object.fromEntries(cardChoiceReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ [o2ForkPreflightReplay.path]:o2ForkPreflightReplay.afterSha256,
 });
 
 const stsDetailRuntime=Object.freeze({
@@ -1789,7 +2231,18 @@ function beforeApprovedEntranceMemoFixture(path,raw){
 }
 
 export function beforeDetachedReleaseBackflow(path,raw){
- raw=beforePreviewClosureContinuation(path,raw,hudDeckO2Replay);
+ raw=beforePreviewClosureContinuation(path,raw,o2ForkPreflightReplay);
+ for(const row of cardChoiceReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
+ raw=beforePreviewClosureContinuation(path,raw,nodePointerReplayContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,mobileShopNodeContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,rewardClosureContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,rewardSelectionContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,rewardClearanceContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,rewardEntranceContinuation);
+ for(const row of detailReentryReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
+ for(const row of rebuildFixtureReplay)raw=beforePreviewClosureContinuation(path,raw,row);
+ raw=beforeHotfixNodeDestroy(path,raw);
+ for(const row of nodeDestroyReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
  for(const row of hudDeckReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
  raw=beforePreviewClosureContinuation(path,raw,feedbackClosureContinuation);
  raw=beforePreviewClosureContinuation(path,raw,feedbackSelectionContinuation);
