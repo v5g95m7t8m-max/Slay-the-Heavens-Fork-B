@@ -1,3 +1,4 @@
+import {beforeHotfixDeckVisibility} from './hotfix-deck-visibility-source.mjs';
 import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';
 import assert from 'node:assert/strict';
 import {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';
@@ -1866,13 +1867,301 @@ const cardChoiceReplayContinuations=Object.freeze([
  }
 ]);
 
-// Restore the reviewed upstream helper before composing archived Node and HUD proofs.
+const choiceClosureContinuation=Object.freeze({
+ "path": "tests/helpers/release-closure-fixture-source.mjs",
+ "beforeSha256": "7026361a09f8b262694d9a33b36e7782f6e0c005eefecc76c0aea285428aefc1",
+ "beforeBlob": "48b8a12593fca77ab55f3ec960d987ee03e6017b",
+ "afterSha256": "718da31be1c28e6ea62dd9a3bdee34f14fc9c48e452246946834d45bda4df1da",
+ "afterBlob": "bf573b5f1e611629410d6755df0c20eecb747c5d",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';",
+   "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeHotfixChoiceRetry} from './hotfix-choice-retry-source.mjs';\nimport {beforeHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';"
+  },
+  {
+   "at": 2601,
+   "before": "}\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixRewardAnimation(path,raw);\n raw=beforeHotfixNodeDestroy(path,raw);",
+   "after": "}\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixChoiceRetry(path,raw);\n raw=beforeHotfixRewardAnimation(path,raw);\n raw=beforeHotfixNodeDestroy(path,raw);"
+  }
+ ]
+});
+const choiceSelectionContinuation=Object.freeze({
+ "path": "tests/helpers/reviewed-selection-current-source.mjs",
+ "beforeSha256": "9d76ea87b15a15a9d2fc2d0dd358c923c46a7fb22c5d566c9ffff154c799c7ef",
+ "beforeBlob": "a7809d5010fd5c95684550a4b514b22ba43d1013",
+ "afterSha256": "87307991e0093fbf947faea4756654eeb6a7aae81670893ca2843030d48d206c",
+ "afterBlob": "86ea23e385a066c08d4f6e1f716b107d25ae3067",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';",
+   "after": "import {readCurrentNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixChoiceRetry} from './hotfix-choice-retry-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport {removeMapOwnerFromHistoricalInventory} from './boss-map-scroll-source.mjs';"
+  },
+  {
+   "at": 86,
+   "before": " const readRuntime=(path,...args)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,...args));\n  const choice=readCurrentCardChoiceSource(path,raw);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice);\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,readCurrentDetailReentrySource(path,reward));",
+   "after": " const readRuntime=(path,...args)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,...args));\n  const retry=beforeCurrentHotfixChoiceRetry(path,raw);\n  const choice=readCurrentCardChoiceSource(path,retry);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice);\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,readCurrentDetailReentrySource(path,reward));"
+  }
+ ]
+});
+const choiceEntranceContinuation=Object.freeze({
+ "path": "tests/helpers/ui-selection-current-source.mjs",
+ "beforeSha256": "3f5252ff9ca423293bfe7730c5ed7352e5b1f12125ffe8eddaacba90ff7e7252",
+ "beforeBlob": "6a0f5b6b2bf526ed262076e39ae677f6d2fdb825",
+ "afterSha256": "7da3e62ad8f19e642a7208fe420f09d6b2dbe4d101f8420aed9267fc3d0159c1",
+ "afterBlob": "3a6d54a48383d109f9108bf5a5b5a6ca749f364e",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';",
+   "after": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';\nimport {beforeCurrentHotfixChoiceRetry} from './hotfix-choice-retry-source.mjs';\nimport {beforeCurrentHotfixRewardAnimation} from './hotfix-reward-animation-source.mjs';\nimport assert from 'node:assert/strict';"
+  },
+  {
+   "at": 915,
+   "before": " const readCurrent=(path,encoding)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,encoding));\n  const choice=readCurrentCardChoiceSource(path,raw);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice,'fresh current production source: ');\n  const detail=readCurrentDetailReentrySource(path,reward);",
+   "after": " const readCurrent=(path,encoding)=>{\n  const raw=assertHotfixPortraitFeedbackCurrent(path,read(path,encoding));\n  const retry=beforeCurrentHotfixChoiceRetry(path,raw,'fresh current production source: ');\n  const choice=readCurrentCardChoiceSource(path,retry);\n  const reward=beforeCurrentHotfixRewardAnimation(path,choice,'fresh current production source: ');\n  const detail=readCurrentDetailReentrySource(path,reward);"
+  }
+ ]
+});
+const choiceRetirementContinuation=Object.freeze({
+ "path": "tests/helpers/hotfix-retirement-source.mjs",
+ "beforeSha256": "ad6462db0574c38bd46fc28df34f791215a2caa3ac48711e88ff729fd38d3ae8",
+ "beforeBlob": "660cb2afa672f7dcd1d1790f9c285356ee03a498",
+ "afterSha256": "6c095bb8820c2c1e340d7c5e6592d9d88a36bae38deb726a6cfe1c6bfddead6a",
+ "afterBlob": "2b9faeac9a9a9691cc85752bea157154de58cfd9",
+ "hunks": [
+  {
+   "at": 0,
+   "before": "import assert from 'node:assert/strict';\nimport {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';\nimport {exactSourceMatches} from './source-fingerprint.mjs';",
+   "after": "import assert from 'node:assert/strict';\nimport {beforeCurrentHotfixChoiceRetry,beforeHotfixChoiceRetry} from './hotfix-choice-retry-source.mjs';\nimport {restoreExactFixtureHunks} from './exact-fixture-hunks.mjs';\nimport {exactSourceMatches} from './source-fingerprint.mjs';"
+  },
+  {
+   "at": 434,
+   "before": "\nexport function beforeHotfixRetirementSource(path,raw){\n const source=beforeHotfixHudDeckSource(path,raw);\n const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];\n return receipt?restoreRetirementSource(path,beforeHotfixFeedbackPublication(path,source),receipt):source;",
+   "after": "\nexport function beforeHotfixRetirementSource(path,raw){\n const source=beforeHotfixHudDeckSource(path,beforeHotfixChoiceRetry(path,raw));\n const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];\n return receipt?restoreRetirementSource(path,beforeHotfixFeedbackPublication(path,source),receipt):source;"
+  },
+  {
+   "at": 444,
+   "before": "  const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];\n  if(!receipt)return raw;\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,raw,'fresh current production source: ');\n  const current=currentHudDeckPredecessor(path,feedback);\n  const source=restoreRetirementSource(path,current,receipt);",
+   "after": "  const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];\n  if(!receipt)return raw;\n  const choice=beforeCurrentHotfixChoiceRetry(path,raw,'fresh current production source: ');\n  const feedback=beforeCurrentHotfixFeedbackPublication(path,choice,'fresh current production source: ');\n  const current=currentHudDeckPredecessor(path,feedback);\n  const source=restoreRetirementSource(path,current,receipt);"
+  }
+ ]
+});
+const deckVisibilityReplayContinuations=Object.freeze([
+ {
+  "path": "tests/helpers/hotfix-retirement-source.mjs",
+  "beforeSha256": "6c095bb8820c2c1e340d7c5e6592d9d88a36bae38deb726a6cfe1c6bfddead6a",
+  "beforeBlob": "2b9faeac9a9a9691cc85752bea157154de58cfd9",
+  "afterSha256": "07d21f41c3092a11b32841eb961aba439c41fe4d99fddf3992cd8abae00ed6d1",
+  "afterBlob": "71168acc286e7f37775a8e144ef7817bf65089ca",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import assert from 'node:assert/strict';",
+    "after": "import {beforeHotfixDeckVisibility,beforeCurrentDeckVisibility} from './hotfix-deck-visibility-source.mjs';\nimport assert from 'node:assert/strict';"
+   },
+   {
+    "at": 436,
+    "before": "export function beforeHotfixRetirementSource(path,raw){\n const source=beforeHotfixHudDeckSource(path,beforeHotfixChoiceRetry(path,raw));",
+    "after": "export function beforeHotfixRetirementSource(path,raw){\n raw=beforeHotfixDeckVisibility(path,raw);\n const source=beforeHotfixHudDeckSource(path,beforeHotfixChoiceRetry(path,raw));"
+   },
+   {
+    "at": 444,
+    "before": " return (path,...args)=>{\n  const raw=read(path,...args);\n  const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];",
+    "after": " return (path,...args)=>{\n  const raw=beforeCurrentDeckVisibility(path,read(path,...args));\n  const receipt=Object.hasOwn(retirementSources,path)&&retirementSources[path];"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/release-closure-fixture-source.mjs",
+  "beforeSha256": "718da31be1c28e6ea62dd9a3bdee34f14fc9c48e452246946834d45bda4df1da",
+  "beforeBlob": "bf573b5f1e611629410d6755df0c20eecb747c5d",
+  "afterSha256": "c88009ffc60525bb6b7d35dad803f27f4556857aa49bda43567665ca0252df25",
+  "afterBlob": "1348d5f485a3f3abe40b4c502e12ac13b63e534a",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';",
+    "after": "import {beforeHotfixDeckVisibility} from './hotfix-deck-visibility-source.mjs';\nimport {beforeHotfixNodeDestroy} from './hotfix-node-destroy-source.mjs';"
+   },
+   {
+    "at": 2603,
+    "before": "export function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixChoiceRetry(path,raw);",
+    "after": "export function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixDeckVisibility(path,raw);\n raw=beforeHotfixChoiceRetry(path,raw);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/release-enemy-clearance-source.mjs",
+  "beforeSha256": "29b26d99a1b4cd13a0119835ab4781d9965690db1c871524eccb6680d0d362d8",
+  "beforeBlob": "3d7c73d9658916e485b3371d59ad7d0fc0028441",
+  "afterSha256": "1e11f2ed8a5027c0e9ea3a1573ca14971500389cf314b58a7f9fc4c890bb96e2",
+  "afterBlob": "697b1ff99a3796b551d7b5fee08a577e3680a6d5",
+  "hunks": [
+   {
+    "at": 0,
+    "before": "import assert from 'node:assert/strict';",
+    "after": "import {beforeHotfixDeckVisibility,hotfixDeckVisibilityIdentity} from './hotfix-deck-visibility-source.mjs';\nimport assert from 'node:assert/strict';"
+   },
+   {
+    "at": 529,
+    "before": "export function releaseEnemyClearanceIdentity(path,source) {\n const reward=hotfixRewardAnimationIdentity(path,source);",
+    "after": "export function releaseEnemyClearanceIdentity(path,source) {\n const visibility=hotfixDeckVisibilityIdentity(path,source);\n if(visibility)return visibility;\n const reward=hotfixRewardAnimationIdentity(path,source);"
+   },
+   {
+    "at": 542,
+    "before": "export function releaseEnemyClearanceStage(path,source) {\n source=beforeHotfixRewardAnimation(path,source);",
+    "after": "export function releaseEnemyClearanceStage(path,source) {\n source=beforeHotfixDeckVisibility(path,source);\n source=beforeHotfixRewardAnimation(path,source);"
+   },
+   {
+    "at": 755,
+    "before": "export function beforeReleaseEnemyClearance(path,raw) {\n raw=beforeHotfixRewardAnimation(path,raw);",
+    "after": "export function beforeReleaseEnemyClearance(path,raw) {\n raw=beforeHotfixDeckVisibility(path,raw);\n raw=beforeHotfixRewardAnimation(path,raw);"
+   }
+  ]
+ }
+]);
+
+const abandonedMatchReplayContinuations=Object.freeze([
+ {
+  "path": "tests/helpers/hotfix-retirement-source.mjs",
+  "beforeSha256": "07d21f41c3092a11b32841eb961aba439c41fe4d99fddf3992cd8abae00ed6d1",
+  "beforeBlob": "71168acc286e7f37775a8e144ef7817bf65089ca",
+  "afterSha256": "33a3b3525a3e4a4efbf9d7831a60be8d7838ed3036d4885a57615ac483e84206",
+  "afterBlob": "e8830b12f3df46483410df2e82ce8a6d3f79d9c6",
+  "hunks": [
+   {
+    "at": 436,
+    "before": "export function beforeHotfixRetirementSource(path,raw){",
+    "after": "const abandonedMatchSources=Object.freeze({\n \"src/lua/abyss_match_event_ui.lua\": {\n  \"before\": {\n   \"sha256\": \"4da4c26d8eb5c17571ce85602342d7d7ce793d495094cace76a247eafaae016d\",\n   \"gitBlob\": \"61b19f1d977e7269b5cab6307f0acdeff408a3de\"\n  },\n  \"after\": {\n   \"sha256\": \"829d985596f71990e0bd9b7774f09ec5460b0da3d4f932191416d514ef3eba9c\",\n   \"gitBlob\": \"60c04fe914cee4e386d62c0e45620c3f1e73793d\"\n  },\n  \"hunks\": [\n   {\n    \"at\": 28,\n    \"before\": \" local hit=box and box:GetChild('hit')\",\n    \"after\": \" local boxName=box and box.name\\n local hit=box and box:GetChild('hit')\"\n   },\n   {\n    \"at\": 31,\n    \"before\": \" local function hostLinks(owner)\",\n    \"after\": \" local function alive()return ctx.nativeAlive(hit or panel)end\\n local function sameChild(owner,name,child)\\n  return alive()and ctx.nativeAlive(owner)and owner:GetChild(name)==child\\n end\\n local function expectedTree(owner)\\n  if not sameChild(root,'pickerView',panel)then return false end\\n  if grid and not sameChild(panel,'forgeGrid',grid)then return false end\\n  if box and (not sameChild(owner,boxName,box)or not sameChild(box,'hit',hit))then return false end\\n  return not parent or sameChild(parent,'nodePanel',root)\\n end\\n local function hostLinks(owner)\"\n   },\n   {\n    \"at\": 55,\n    \"before\": \"  local attached=root:GetChild('pickerView')==panel\\n  if grid then attached=panel:GetChild('forgeGrid')==grid and attached end\",\n    \"after\": \"  if not self.visible or self.run~=run then retired=true;return false end\"\n   },\n   {\n    \"at\": 57,\n    \"before\": \"  if box then\\n   local actualBox,actualHit=owner:GetChild(box.name),box:GetChild('hit')\\n   attached=actualBox==box and actualHit==hit and attached\\n  end\\n  -- Native reads may reenter. Check the immutable host last, then all captured\\n  -- parent links and mutable owners after that final native call.\\n  local hostAttached=not parent or parent:GetChild('nodePanel')==root\\n  local linked=hostLinks(owner)\\n  local valid=attached and hostAttached and linked and contextValid() and flowValid()\",\n    \"after\": \"  -- Native reads may reenter. Check liveness and ownership again after the last lookup.\\n  local valid=expectedTree(owner)and alive()and hostLinks(owner)and contextValid()and flowValid()\"\n   }\n  ]\n },\n \"tests/lua/match_event_ui.lua\": {\n  \"before\": {\n   \"sha256\": \"b7325016afe3b49d1ce43a8c1e9ba8923ab172247b964a6cebaf020247625c4e\",\n   \"gitBlob\": \"99cefe643462eb5dd65d1e1e8344f04e24634227\"\n  },\n  \"after\": {\n   \"sha256\": \"23ced4df125edb68a6fabb5918bbb39fc1fdc86491112ddcbba307b84d0b7100\",\n   \"gitBlob\": \"bf05a359372c029b81b60667a041dd11b5c07e84\"\n  },\n  \"hunks\": [\n   {\n    \"at\": 3,\n    \"before\": \"local control=dofile('tests/lua/support/game_ui_fixture.lua').control\",\n    \"after\": \"local fixture=dofile('tests/lua/support/game_ui_fixture.lua')\\nlocal control=fixture.control\"\n   },\n   {\n    \"at\": 10,\n    \"before\": \"local Layout=assert(ABYSS_MATCH_LAYOUT or find(require('abyss_ui_layout')),'Match test must use the generated native layout')\",\n    \"after\": \"local function rejectLookup()error('retired Match callback attempted a native lookup',0)end\\nlocal Layout=assert(ABYSS_MATCH_LAYOUT or find(require('abyss_ui_layout')),'Match test must use the generated native layout')\"\n   },\n   {\n    \"at\": 32,\n    \"before\": \" ctx.self.presentation=require('abyss_presentation')\",\n    \"after\": \" -- This isolated Match/Camp installer fixture supplies the NodeUI liveness contract.\\n function ctx.nativeAlive(box)\\n  if self.destroyed or root.alive==false then return false end\\n  while box do\\n   if box.alive==false then return false end\\n   box=box.parent\\n  end\\n  return true\\n end\\n ctx.self.presentation=require('abyss_presentation')\"\n   },\n   {\n    \"at\": 109,\n    \"before\": \"  if kind=='hidden'then ctx.self.visible=false elseif kind=='map'then ctx.self.map={}\",\n    \"after\": \"  local getChild=ctx.root.GetChild\\n  if kind=='hidden'then ctx.self.visible=false elseif kind=='map'then ctx.self.map={}\"\n   },\n   {\n    \"at\": 112,\n    \"before\": \"  eq(action(),false);same(r,before);ctx.self.visible=true;ctx.self.map=map;ctx.self.run=r\",\n    \"after\": \"  if kind=='hidden'or kind=='run'then ctx.root.GetChild=rejectLookup end\\n  eq(action(),false);same(r,before);ctx.self.visible=true;ctx.self.map=map;ctx.self.run=r\"\n   },\n   {\n    \"at\": 116,\n    \"before\": \" end\",\n    \"after\": \"  ctx.root.GetChild=getChild\\n end\"\n   },\n   {\n    \"at\": 118,\n    \"before\": \"end)\",\n    \"after\": \"end)\\ntest('a destroyed but still linked native hit cannot flip a Match card',function()\\n local r=H.play(H.fixture());local ctx,get=setup(r)\\n local path='pickerView/forgeGrid/card1';local box=get(path);local hit=get(path..'/hit')\\n local action=ctx.self.actions[path].handler;local before=H.C.copy(r)\\n -- Use the shared engine fixture to destroy the handle, then simulate a native\\n -- child lookup still returning it without treating that as proof of liveness.\\n fixture.monsterActors().destroy(hit);box.children.hit=hit\\n eq(box:GetChild('hit'),hit);eq(hit.parent,box);eq(hit.alive,false)\\n ctx.root.GetChild=rejectLookup\\n eq(action(),false);same(r,before)\\nend)\\ntest('a lookup which destroys a Match card cannot read its native name',function()\\n local r=H.play(H.fixture());local ctx,get=setup(r)\\n local panel=get('pickerView');local grid=get('pickerView/forgeGrid')\\n local path='pickerView/forgeGrid/card1';local box=get(path)\\n local action=ctx.self.actions[path].handler;local before=H.C.copy(r)\\n local lookup=panel.GetChild\\n local mt={};for key,value in pairs(getmetatable(box))do mt[key]=value end\\n local prior=mt.__index\\n mt.__index=function(control,key)\\n  assert(key~='name','native name read on destroyed Match box')\\n  return prior(control,key)\\n end\\n panel.GetChild=function(control,key)\\n  if key~='forgeGrid'then return lookup(control,key)end\\n  panel.GetChild=lookup\\n  fixture.monsterActors().destroy(box)\\n  rawset(box,'name',nil);setmetatable(box,mt)\\n  return grid\\n end\\n eq(action(),false);eq(box.alive,false);same(r,before)\\n ctx.root.GetChild=rejectLookup\\n eq(action(),false);same(r,before)\\nend)\"\n   }\n  ]\n }\n});\n\nexport function beforeHotfixAbandonedMatchSource(path,raw){\n const receipt=Object.hasOwn(abandonedMatchSources,path)&&abandonedMatchSources[path];\n return receipt?restoreRetirementSource(path,raw,receipt):raw;\n}\n\nexport function beforeHotfixRetirementSource(path,raw){"
+   },
+   {
+    "at": 524,
+    "before": " raw=beforeHotfixDeckVisibility(path,raw);",
+    "after": " raw=beforeHotfixAbandonedMatchSource(path,raw);\n raw=beforeHotfixDeckVisibility(path,raw);"
+   },
+   {
+    "at": 533,
+    "before": "  const raw=beforeCurrentDeckVisibility(path,read(path,...args));",
+    "after": "  const live=read(path,...args);\n  const match=beforeHotfixAbandonedMatchSource(path,live);\n  if(Object.hasOwn(abandonedMatchSources,path))\n   assert.notStrictEqual(match,live,'fresh current production owner: '+path);\n  const raw=beforeCurrentDeckVisibility(path,match);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/release-closure-fixture-source.mjs",
+  "beforeSha256": "c88009ffc60525bb6b7d35dad803f27f4556857aa49bda43567665ca0252df25",
+  "beforeBlob": "1348d5f485a3f3abe40b4c502e12ac13b63e534a",
+  "afterSha256": "0dbf2322b363b77b177f6c2b31fe49c95f71214451f09cc32f04bfd6a307ecb2",
+  "afterBlob": "d76a5b0a7f4027b27c178261c6fccdb970a56d1f",
+  "hunks": [
+   {
+    "at": 14,
+    "before": "import {beforeHotfixRetirementSource} from './hotfix-retirement-source.mjs';",
+    "after": "import {beforeHotfixAbandonedMatchSource,beforeHotfixRetirementSource} from './hotfix-retirement-source.mjs';"
+   },
+   {
+    "at": 2604,
+    "before": " raw=beforeHotfixDeckVisibility(path,raw);",
+    "after": " raw=beforeHotfixAbandonedMatchSource(path,raw);\n raw=beforeHotfixDeckVisibility(path,raw);"
+   }
+  ]
+ }
+]);
+
+const deckModelContinuation=Object.freeze({
+ "path": "tests/helpers/hotfix-retirement-source.mjs",
+ "beforeSha256": "33a3b3525a3e4a4efbf9d7831a60be8d7838ed3036d4885a57615ac483e84206",
+ "beforeBlob": "e8830b12f3df46483410df2e82ce8a6d3f79d9c6",
+ "afterSha256": "23943919f715bd83050ba822585d8b706e1c6122ab5f309f3a52fc18c3fd005a",
+ "afterBlob": "34f264cfe3452c71d82e0ac2588abc8e3a1b7374",
+ "hunks": [
+  {
+   "at": 522,
+   "before": "\nexport function beforeHotfixRetirementSource(path,raw){\n raw=beforeHotfixAbandonedMatchSource(path,raw);",
+   "after": "\n// The live browser may cache only validated permanent card models.\nconst deckModelSources=Object.freeze({\n \"src/lua/abyss_deck_browser.lua\": {\n  \"before\": {\n   \"sha256\": \"9a16152461dadcebb22876b7341015c621d37cd80b71576f49ba06a116427f96\",\n   \"gitBlob\": \"0141d9abcdca972e612aff4df6ddc952b82bcefd\"\n  },\n  \"after\": {\n   \"sha256\": \"c9d808fb7ff8f74ebdcd10ecdc6ac48fb74773f597b8675338d282e94cbed1de\",\n   \"gitBlob\": \"bd9e2acafa4c8feb6c57cee71191e86e19e8780a\"\n  },\n  \"hunks\": [\n   {\n    \"at\": 2,\n    \"before\": \"local CardDisplay = require('abyss_card_display')\\nlocal Theme = require('abyss_theme')\",\n    \"after\": \"local CardDisplay = require('abyss_card_display')\\nlocal Combat = require('abyss_combat')\\nlocal Theme = require('abyss_theme')\"\n   },\n   {\n    \"at\": 92,\n    \"before\": \"local function retire(pool,entry)\\n    local ok,removed=pcall(remove,pool,entry,pool.dead)\",\n    \"after\": \"local function retire(pool,entry)\\n    entry.model=nil\\n    local ok,removed=pcall(remove,pool,entry,pool.dead)\"\n   },\n   {\n    \"at\": 179,\n    \"before\": \"\\nlocal function showHit(hit)\",\n    \"after\": \"\\n-- Models compare detached card and definition snapshots, even when a catalog is edited in place.\\nlocal function sameSnapshot(a,b,seen)\\n    if a==b then return true end\\n    if type(a)~='table' or type(b)~='table' then return false end\\n    seen=seen or {}\\n    if seen[a] then return seen[a]==b end\\n    seen[a]=b\\n    for key,value in pairs(a)do if not sameSnapshot(value,b[key],seen)then return false end end\\n    for key in pairs(b)do if a[key]==nil then return false end end\\n    return true\\nend\\n\\nlocal function copyInput(display)\\n    return {display.name,display.text or false,display.upgradeText or false,\\n        display.combatText or false,display.upgradeCombatText or false}\\nend\\n\\nlocal function matchesModel(previous,display,catalogEntry,copy,instance,shell)\\n    return previous and previous.display==display and previous.browserShell==shell\\n        and M.sameLook(previous.copyInput,copy) and sameSnapshot(previous.instance,instance)\\n        and sameSnapshot(previous.printed,catalogEntry)\\nend\\n\\nlocal function modelLook(definition,instance,display,base,pile,text)\\n    return {definition.id,definition.type,definition.rarity or false,definition.color or false,\\n        definition.originalV4 and definition.originalV4.role or false,display.name,not not instance.upgraded,\\n        definition.repeatable and (instance.upgrades or 1) or false,definition.cost,definition.costMode or false,\\n        base or false,not not pile,text}\\nend\\n\\nfunction M.model(deck,presentation,instance,previous,printedField,cardBody)\\n    local battle=deck.pileKind and deck.battle\\n    local permanent=not deck.pileKind and not deck.previewInfo\\n    local display=assert(presentation[instance.cardId],'missing browser presentation')\\n    local printed=deck.catalog.cards[instance.cardId]\\n    local copy=permanent and copyInput(display)\\n    if permanent and matchesModel(previous,display,printed,copy,instance,deck.browserShell) then return previous end\\n    local definition=Combat.cardDefinition(battle or {catalog=deck.catalog},instance)\\n    local base=printedField(printed,instance,'cost')\\n    local text=cardBody(display,definition,instance,battle)\\n    return {definition=definition,display=display,instance=instance,text=text,base=base,\\n        permanent=permanent,printed=permanent and Combat.copy(printed),copyInput=copy,browserShell=deck.browserShell,\\n        look=modelLook(definition,instance,display,base,deck.pileView,text)}\\nend\\n\\nlocal function rememberModel(entry,model)\\n    entry.model=model.permanent and model or nil\\nend\\n\\nlocal function discardModels(entries)\\n    for _,entry in ipairs(entries)do entry.model=nil end\\nend\\n\\nlocal function showHit(hit)\"\n   },\n   {\n    \"at\": 242,\n    \"before\": \"        if i<=#job.cards then\\n            job.models[i]=pool.model(job.cards[i])\\n            job.next=i+1\",\n    \"after\": \"        if i<=#job.cards then\\n            local instance=job.cards[i]\\n            job.models[i]=pool.model(instance,job.priorModels[instance.uid])\\n            job.next=i+1\"\n   },\n   {\n    \"at\": 248,\n    \"before\": \"        match(pool.entries,job.models,job)\\n        job.assigned,job.next=true,1\\n        return\",\n    \"after\": \"        match(pool.entries,job.models,job)\\n        job.assigned,job.next,job.priorModels=true,1,nil\\n        return\"\n   },\n   {\n    \"at\": 271,\n    \"before\": \"    local unchanged=M.sameLook(entry.look,model.look)\\n    entry.look=nil\\n    pool.paint(entry,model,unchanged,function()return live(pool,job) and entryAlive(entry) end)\",\n    \"after\": \"    local unchanged=M.sameLook(entry.look,model.look)\\n    entry.look,entry.model=nil,nil\\n    pool.paint(entry,model,unchanged,function()return live(pool,job) and entryAlive(entry) end)\"\n   },\n   {\n    \"at\": 288,\n    \"before\": \"    end\\n    job.next=i+1\",\n    \"after\": \"    end\\n    rememberModel(entry,model)\\n    job.next=i+1\"\n   },\n   {\n    \"at\": 336,\n    \"before\": \"        end\\n        self.job={cards=cards,models={},slots={},next=1,yielded=false,ready=#cards==0}\\n    end\",\n    \"after\": \"        end\\n        local priorModels={}\\n        for _,entry in ipairs(self.entries)do\\n            local model=entry.model\\n            if model and model.instance.uid~=nil then priorModels[model.instance.uid]=model end\\n        end\\n        self.job={cards=cards,models={},priorModels=priorModels,slots={},next=1,yielded=false,ready=#cards==0}\\n    end\"\n   },\n   {\n    \"at\": 373,\n    \"before\": \"            if not ok then\\n                local revision=self:cancel()\",\n    \"after\": \"            if not ok then\\n                discardModels(self.entries)\\n                job.priorModels=nil\\n                local revision=self:cancel()\"\n   }\n  ]\n },\n \"src/lua/abyss_deck_ui.lua\": {\n  \"before\": {\n   \"sha256\": \"b1899419a940920043ecbab46f6834846687823988a04462ea71a5dc7bc010a6\",\n   \"gitBlob\": \"3c2dbbbb6e7cef3c15bfde3df89cd7f7c109dda8\"\n  },\n  \"after\": {\n   \"sha256\": \"e26ffd0e69a284e4753b49eff091c0687b55d568076838e4b334cad941666a9d\",\n   \"gitBlob\": \"58c6e70429c448a6449b27b404a9a7d2b2957bcf\"\n  },\n  \"hunks\": [\n   {\n    \"at\": 530,\n    \"before\": \"    end\\n    local function browserModel(instance)\\n        local battle=self.pileKind and self.battle\\n        local definition=Combat.cardDefinition(battle or {catalog=self.catalog},instance)\\n        local display=assert(presentation[instance.cardId],'missing browser presentation')\\n        local printed=self.catalog.cards[instance.cardId]\\n        local base=printedField(printed,instance,'cost')\\n        local text=cardBody(display,definition,instance,battle)\\n        return {definition=definition,display=display,instance=instance,text=text,base=base,\\n            look={definition.id,definition.type,definition.rarity or false,definition.color or false,\\n                definition.originalV4 and definition.originalV4.role or false,display.name,not not instance.upgraded,\\n                definition.repeatable and (instance.upgrades or 1) or false,definition.cost,definition.costMode or false,\\n                base or false,not not self.pileView,text}}\\n    end\",\n    \"after\": \"    end\\n    local function browserModel(instance,previous)\\n        return Browser.model(self,presentation,instance,previous,printedField,cardBody)\\n    end\"\n   }\n  ]\n },\n \"tests/lua/support/deck_browser_cases.lua\": {\n  \"before\": {\n   \"sha256\": \"4c2ae368b7c552e50d324d25db01b3bfbf09de516c3d7e64e18b3aa2e1ea8d6b\",\n   \"gitBlob\": \"8824fbdffd65bca7e7306972342881516c1db169\"\n  },\n  \"after\": {\n   \"sha256\": \"d286540913007aceaa37851bc32bef8430fbc237dca7944a05193b1c025e37a8\",\n   \"gitBlob\": \"91724dec421aa067d37140aeaed1897b1e59c18a\"\n  },\n  \"hunks\": [\n   {\n    \"at\": 110,\n    \"before\": \"assert(hitShows==count,'new browser hits were not enabled exactly once')\\nlocal held=shown[1]:GetChild('hit')\",\n    \"after\": \"assert(hitShows==count,'new browser hits were not enabled exactly once')\\n\\nlocal function verifyWarmModels()\\n    local original,definitions=F.Combat.cardDefinition,0\\n    F.Combat.cardDefinition=function(...)\\n        definitions=definitions+1\\n        return original(...)\\n    end\\n    local stale=shown[1]:GetChild('hit')\\n    stale.listeners.down({touchId=30})\\n    for _=1,10 do\\n        assert(host:closeDeck());settle()\\n        assert(host:openDeck());settle()\\n        assert(select(2,cells())==10)\\n    end\\n    assert(definitions==0,'warm permanent pages recomputed card definitions')\\n    stale.listeners.up({touchId=30})\\n    assert(not stale.click({touchId=30}) and not deck.cardDetail)\\n\\n    assert(host:closeDeck());settle()\\n    run.deck[1].upgraded=true\\n    assert(host:openDeck());settle()\\n    assert(definitions==1 and cells()[1]:GetChild('face'):GetChild('name').text:find('＋',1,true))\\n    assert(host:closeDeck());settle()\\n    run.deck[1].upgraded=false\\n    assert(host:openDeck());settle()\\n    assert(definitions==2)\\n    assert(host:closeDeck());settle()\\n    local printed\\n    for _,card in ipairs(run.data.cards.cards)do\\n        if card.id==run.deck[1].cardId then printed=card;break end\\n    end\\n    local cost=printed.cost\\n    printed.cost=cost+1\\n    assert(host:openDeck());settle()\\n    assert(definitions==4 and cells()[1]:GetChild('face'):GetChild('cost').text==tostring(cost+1))\\n    assert(host:closeDeck());settle()\\n    printed.cost=cost\\n    assert(host:openDeck());settle()\\n    assert(definitions==6 and cells()[1]:GetChild('face'):GetChild('cost').text==tostring(cost))\\n    F.Combat.cardDefinition=original\\n    print('DECK_WARM_MODEL_PASS',definitions)\\nend\\nverifyWarmModels()\\n\\nlocal held=shown[1]:GetChild('hit')\"\n   },\n   {\n    \"at\": 168,\n    \"before\": \"rejectedHit=nil\\nassert(host:openDeck());settle()\\nassert(held.visible and held.raycastTarget and hitShows==initialShows+2,'visible browser hits were unnecessarily republished or a hidden hit did not recover')\",\n    \"after\": \"rejectedHit=nil\\nlocal definition,recovered=F.Combat.cardDefinition,0\\nF.Combat.cardDefinition=function(...)\\n    recovered=recovered+1\\n    return definition(...)\\nend\\nassert(host:openDeck());settle()\\nF.Combat.cardDefinition=definition\\nassert(recovered==10,'recovering a failed native page retained its cached models')\\nassert(held.visible and held.raycastTarget and hitShows==initialShows+2,'visible browser hits were unnecessarily republished or a hidden hit did not recover')\"\n   },\n   {\n    \"at\": 215,\n    \"before\": \"run.combat.discard=roster(7)\\nrun.combat.exhaust={}\",\n    \"after\": \"run.combat.discard=roster(7)\\nrun.combat.discard[1].cardId,run.combat.discard[1].costForTurn='body_slam',2\\nrun.combat.player.block=6\\nrun.combat.exhaust={}\"\n   },\n   {\n    \"at\": 235,\n    \"before\": \"assert(page.text=='第 1/1 页 · 7 张' and not nextHit.raycastTarget and not previousHit.raycastTarget)\\nassert(host:closeDeck());settle()\",\n    \"after\": \"assert(page.text=='第 1/1 页 · 7 张' and not nextHit.raycastTarget and not previousHit.raycastTarget)\\nlocal face=cells()[1]:GetChild('face')\\nassert(face:GetChild('cost').text=='2' and face:GetChild('label').text:find('（当前 6 点）',1,true))\\nassert(host:closeDeck());settle()\\nrun.combat.player.block=11\\nrun.combat.discard[1].costForTurn=1\\nassert(host:openDeck('discard'));settle()\\nface=cells()[1]:GetChild('face')\\nassert(face:GetChild('cost').text=='1' and face:GetChild('label').text:find('（当前 11 点）',1,true))\\nassert(host:closeDeck());settle()\"\n   }\n  ]\n }\n});\n\nexport function beforeHotfixDeckModelSource(path,raw){\n return restoreRetirementSource(path,raw,Object.hasOwn(deckModelSources,path)&&deckModelSources[path]);\n}\n\nexport function beforeHotfixRetirementSource(path,raw){\n raw=beforeHotfixDeckModelSource(path,raw);\n raw=beforeHotfixAbandonedMatchSource(path,raw);"
+  },
+  {
+   "at": 647,
+   "before": " return (path,...args)=>{\n  const live=read(path,...args);\n  const match=beforeHotfixAbandonedMatchSource(path,live);",
+   "after": " return (path,...args)=>{\n  const input=read(path,...args);\n  const live=beforeHotfixDeckModelSource(path,input);\n  if(path.startsWith('src/lua/')&&Object.hasOwn(deckModelSources,path))\n   assert.notStrictEqual(live,input,'fresh current production owner: '+path+' (deck model)');\n  const match=beforeHotfixAbandonedMatchSource(path,live);"
+  }
+ ]
+});
+
+const deckActivationReplayContinuation=Object.freeze({
+ "path": "tests/helpers/hotfix-deck-visibility-source.mjs",
+ "beforeSha256": "24dfbc009742fde3b15c3631e9d8f46485a4666f34f8953dd234065e355ccea2",
+ "beforeBlob": "8cd05306f675e3682ad531f13e01f3674b3c4723",
+ "afterSha256": "84107f35285a6f8e9db382bef3d097dd5725ab552e52948185330c68ed59f199",
+ "afterBlob": "1159d5b05040fd2a2a3b21d45695576c555ec96d",
+ "hunks": [
+  {
+   "at": 64,
+   "before": "\nexport function beforeHotfixDeckVisibility(path,raw){\n const row=receipt(path);\n if(!row)return raw;",
+   "after": "\n// #1111 activation ownership extends the exact #1158 visibility reader.\nconst activationReceipts=Object.freeze({\n \"src/lua/abyss_battle_actions.lua\": {\n  \"path\": \"src/lua/abyss_battle_actions.lua\",\n  \"beforeSha256\": \"7a83b3e4574fd9599e6928f67c45ef7a3b8c8414882ea178a3c8b688fefea6f8\",\n  \"beforeBlob\": \"3ea4aaff326c3c57a4b882cfc47632f53032881b\",\n  \"afterSha256\": \"88bdbad7a0a3160d9e3d8a36ba6dde4fffc749d56e12f672942ae8a2e434f923\",\n  \"afterBlob\": \"b93850f4f80635b6226cb0017fab1d200672cf32\",\n  \"hunks\": [\n   {\n    \"at\": 130,\n    \"before\": \"        host.root:SetVisible(active)\\n        if deferRender then return end\\n        if active or self.run or not self.reuseRetiredProjection then\",\n    \"after\": \"        host.root:SetVisible(active)\\n        if deferRender or host.monsterSurfaces.engineDestroyed then return end\\n        if active or self.run or not self.reuseRetiredProjection then\"\n   }\n  ]\n },\n \"src/lua/abyss_game_ui_view.lua\": {\n  \"path\": \"src/lua/abyss_game_ui_view.lua\",\n  \"beforeSha256\": \"226d365a135b911a29966486b3e8ee460bf31e8b1437146a24ab7c83473c6cf5\",\n  \"beforeBlob\": \"9b0c9e3688acef84747b00a9fe4479b85d076f19\",\n  \"afterSha256\": \"d00340c182019d4cfceb9927c0cde357ff9c6db751a0a0a1eb95e9c1d80c6140\",\n  \"afterBlob\": \"3d49108b1c24b5c996b498b4f2dd7faf24e2938b\",\n  \"hunks\": [\n   {\n    \"at\": 310,\n    \"before\": \"\\nlocal function retireSupersededProjection(self,run)\",\n    \"after\": \"\\nlocal function visibilityRunCurrent(self,run,battle)\\n    return not self.disabled and self.run==run and (not run or run.combat==battle)\\nend\\n\\nlocal function retireSupersededProjection(self,run)\"\n   },\n   {\n    \"at\": 320,\n    \"before\": \"    -- Native destruction can reenter the Host or tear down every panel.\\n    return not self.disabled and self.run==run and view.run==run and (not run or run.combat==battle)\\n        and view.rewardRender==revision and self.mode==mode and deck.openSession==session and deck.visible==visible\",\n    \"after\": \"    -- Native destruction can reenter the Host or tear down every panel.\\n    return visibilityRunCurrent(self,run,battle) and view.run==run\\n        and view.rewardRender==revision and self.mode==mode and deck.openSession==session and deck.visible==visible\"\n   },\n   {\n    \"at\": 397,\n    \"before\": \"            menu:SetVisible(inMenu and not self.characterOpen and not self.easterEggOpen)\\n            if visibilityPass~=pass or self.disabled or self.run~=run or (run and run.combat)~=battle then\\n                return nil,nil,false\",\n    \"after\": \"            menu:SetVisible(inMenu and not self.characterOpen and not self.easterEggOpen)\\n            if visibilityPass~=pass or not visibilityRunCurrent(self,run,battle) then\\n                return nil,nil,false\"\n   },\n   {\n    \"at\": 406,\n    \"before\": \"            local coveredPaint=refreshBattleVisibility(run,deckOpen,potionOpen,active,pass,recover)\\n            local onFailure=siblingFailureRecovery(self,deckOpen,recover)\",\n    \"after\": \"            local coveredPaint=refreshBattleVisibility(run,deckOpen,potionOpen,active,pass,recover)\\n            if visibilityPass~=pass or not visibilityRunCurrent(self,run,battle) then return nil,nil,false end\\n            local onFailure=siblingFailureRecovery(self,deckOpen,recover)\"\n   }\n  ]\n },\n \"tests/runtime-ui-hotpaths.test.mjs\": {\n  \"path\": \"tests/runtime-ui-hotpaths.test.mjs\",\n  \"beforeSha256\": \"e1e301e836e93eff89deceb3444eab6c735c803dd0f283a1d618a55280bef757\",\n  \"beforeBlob\": \"b510fa7344862044ae5b08bf86964c65be887998\",\n  \"afterSha256\": \"6dfbdc61b15893dd3f877d5717d22276263eccc1fbcf11ccaeccf4f38df16ee5\",\n  \"afterBlob\": \"0cf0de04095b6acf99318f2d132078c4a463d8f2\",\n  \"hunks\": [\n   {\n    \"at\": 1,\n    \"before\": \"import assert from 'node:assert/strict';\\nimport {readFileSync,writeFileSync,unlinkSync} from 'node:fs';\\nimport {join} from 'node:path';\",\n    \"after\": \"import assert from 'node:assert/strict';\\nimport {readFileSync,writeFileSync,unlinkSync,mkdtempSync,readdirSync,rmSync} from 'node:fs';\\nimport {join} from 'node:path';\"\n   },\n   {\n    \"at\": 6,\n    \"before\": \"import {runLua} from '../scripts/test-lua.mjs';\\nimport {luaString} from '../scripts/build-lua-data.mjs';\\nfor(const name of ['runtime_ui_hotpaths','hand_geometry_cache','potion_drag_hotpath'])test(`runtime UI: ${name}`,()=>{\",\n    \"after\": \"import {runLua} from '../scripts/test-lua.mjs';\\nimport {buildLuaData,luaString} from '../scripts/build-lua-data.mjs';\\nimport {buildUI} from '../scripts/build-ui.mjs';\\nimport {luaTimeoutMs} from '../scripts/ci-timeout-policy.mjs';\\nimport {spawnSync} from 'node:child_process';\\nimport {createRequire} from 'node:module';\\nfor(const name of ['runtime_ui_hotpaths','hand_geometry_cache','potion_drag_hotpath'])test(`runtime UI: ${name}`,()=>{\"\n   },\n   {\n    \"at\": 14,\n    \"before\": \" assert.equal(result.status,0,result.stdout+result.stderr);\\n});\",\n    \"after\": \" assert.equal(result.status,0,result.stdout+result.stderr);\\n});\\ntest('official deck activation stops after native close, cover, or teardown',t=>{\\n const out=mkdtempSync(join(tmpdir(),'deck-cover-activation-'));t.after(()=>rmSync(out,{recursive:true,force:true}));\\n buildLuaData('data',join(out,'abyss_data.lua'));buildUI(out,undefined,{officialAssets:true});\\n const preloads=readdirSync(out).filter(name=>name.endsWith('.lua')).map(name=>\\n  `package.preload[${luaString(name.slice(0,-4))}]=function(...)return assert(loadfile(${luaString(join(out,name).replaceAll('\\\\\\\\','/'))})) (...) end`).join('\\\\n');\\n const body=`package.path='src/lua/?.lua;'..package.path\\\\n${preloads}\\\\ndofile('tests/lua/support/hotfix_deck_cover_activation.lua')`;\\n const require=createRequire(import.meta.url);\\n const result=spawnSync(process.execPath,[require.resolve('fengari-node-cli/src/lua-cli.js'),'-e',body],\\n  {encoding:'utf8',timeout:luaTimeoutMs.heavy,maxBuffer:2*1024*1024});\\n assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);\\n for(const name of ['activation-close','activation-cover','activation-destroy'])assert.ok(result.stdout.includes('DECK_COVER_ACTIVATION_PASS '+name));\\n});\"\n   }\n  ]\n }\n});\nconst activationReceipt=path=>Object.hasOwn(activationReceipts,path)?activationReceipts[path]:undefined;\n\nfunction restoreDeckVisibility(path,raw,row){\n if(!row)return raw;"
+  },
+  {
+   "at": 150,
+   "before": "\nexport function beforeCurrentDeckVisibility(path,raw){\n const previous=beforeHotfixDeckVisibility(path,raw);\n if(path.startsWith('src/lua/')&&receipt(path))\n  assert.notStrictEqual(previous,raw,'fresh current production owner: '+path+' (production source)');\n return previous;",
+   "after": "\nexport function beforeHotfixDeckVisibility(path,raw){\n const prior=restoreDeckVisibility(path,raw,activationReceipt(path));\n return restoreDeckVisibility(path,prior,receipt(path));\n}\n\nexport function beforeCurrentDeckVisibility(path,raw){\n const activation=activationReceipt(path);\n const prior=restoreDeckVisibility(path,raw,activation);\n if(path.startsWith('src/lua/')&&activation)\n  assert.notStrictEqual(prior,raw,'fresh current production owner: '+path+' (production source)');\n const previous=restoreDeckVisibility(path,prior,receipt(path));\n if(path.startsWith('src/lua/')&&receipt(path))\n  assert.notStrictEqual(previous,prior,'fresh current production owner: '+path+' (production source)');\n return previous;"
+  },
+  {
+   "at": 167,
+   "before": "export function hotfixDeckVisibilityIdentity(path,raw){\n const row=receipt(path);\n if(row&&beforeHotfixDeckVisibility(path,raw)!==raw)return {sha256:row.afterSha256,gitBlob:row.afterBlob};\n}",
+   "after": "export function hotfixDeckVisibilityIdentity(path,raw){\n const activation=activationReceipt(path);\n const prior=restoreDeckVisibility(path,raw,activation);\n const row=prior!==raw?activation:receipt(path);\n if(row&&restoreDeckVisibility(path,raw,row)!==raw)return {sha256:row.afterSha256,gitBlob:row.afterBlob};\n}"
+  }
+ ]
+});
+
+const intentVisibilityReplay=Object.freeze([
+ {
+  "path": "tests/helpers/release-closure-fixture-source.mjs",
+  "beforeSha256": "0dbf2322b363b77b177f6c2b31fe49c95f71214451f09cc32f04bfd6a307ecb2",
+  "beforeBlob": "d76a5b0a7f4027b27c178261c6fccdb970a56d1f",
+  "afterSha256": "ad42445db762ea3067b79baab50a5ee195828c4dc1ea4109a6ffd5cb77cbdc16",
+  "afterBlob": "50890e52ed5c50a81653eca8a0e13e639a9ee5b1",
+  "hunks": [
+   {
+    "at": 2602,
+    "before": "}\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeHotfixAbandonedMatchSource(path,raw);",
+    "after": "}\nconst intentVisibilityComparisonBackflow=Object.freeze([\n {\n  \"path\": \"tests/helpers/intent-visibility-vm.mjs\",\n  \"beforeSha256\": \"873779165d8bc25ca5bb2673f76726591931e0ce773f44914b8ce0ba6edf5597\",\n  \"beforeBlob\": \"1fb0be4b656c01c50bb421678b673cdd493983d9\",\n  \"afterSha256\": \"7af31468e561f257c14cd6989f8e423c5d4d060933a60197355f6fb0a86026f5\",\n  \"afterBlob\": \"75774b4947b1a5e7fa23dfbc90da8c8007484a0b\",\n  \"hunks\": [\n   {\n    \"at\": 12,\n    \"before\": \"const execute=source=>{if(lauxlib.luaL_dostring(L,to_luastring(source))!==lua.LUA_OK)throw Error(to_jsstring(lua.lua_tostring(L,-1)));};\\nif(baseline){\",\n    \"after\": \"const execute=source=>{if(lauxlib.luaL_dostring(L,to_luastring(source))!==lua.LUA_OK)throw Error(to_jsstring(lua.lua_tostring(L,-1)));};\\nconst actorPath='src/lua/abyss_battle_render_actors.lua';\\nconst source=readFileSync(actorPath,'utf8');\\nlet sampledSource=source;\\nif(baseline){\"\n   },\n   {\n    \"at\": 18,\n    \"before\": \" if(createHash('sha256').update(before.replaceAll('\\\\r\\\\n','\\\\n')).digest('hex')!=='f535f2d14b15e8af3fe49bf3e3af45900b4cae4fcc8f8ccb29a407cf6fdcc6d9')throw Error('baseline source identity changed');\\n // Keep the immutable pre-cache algorithm, but match the integrated renderer's\\n // exact current art and room dependencies so the workload remains comparable.\\n const sharedDependencies=['local Acts = require(\\\"abyss_acts\\\")',\\\"local LowCostArt=require('abyss_lowcost_art')\\\"];\\n const integrated=readFileSync('src/lua/abyss_battle_render_actors.lua','utf8');\\n for(const dependency of sharedDependencies){\\n  if(integrated.split(dependency).length!==2||before.includes(dependency))throw Error('integrated dependency changed: '+dependency);\\n }\\n const integratedBefore=sharedDependencies.join('\\\\n')+'\\\\n'+before;\\n execute(`package.preload.abyss_battle_render_actors=assert(load(${JSON.stringify(integratedBefore)},'@visibility-before'))`);\\n}\\nconst fixture=readFileSync('tests/lua/support/game_ui_fixture.lua','utf8');\",\n    \"after\": \" if(createHash('sha256').update(before.replaceAll('\\\\r\\\\n','\\\\n')).digest('hex')!=='f535f2d14b15e8af3fe49bf3e3af45900b4cae4fcc8f8ccb29a407cf6fdcc6d9')throw Error('baseline source identity changed');\\n // Both samples need the current actor ports. Disable only the cache hit on the before side.\\n const gate='    if saved and saved.binding==binding and saved.value==value and control.alive~=false then return end';\\n if(source.split(gate).length!==2)throw Error('integrated intent-visibility cache guard changed');\\n sampledSource=source.replace(gate,'    -- Baseline: always submit the native visibility write.');\\n}\\nlua.lua_getglobal(L,to_luastring('package'));\\nlua.lua_getfield(L,-1,to_luastring('preload'));\\nconst bytes=to_luastring(sampledSource);\\nif(lauxlib.luaL_loadbuffer(L,bytes,bytes.length,to_luastring('@'+actorPath))!==lua.LUA_OK)\\n throw Error(to_jsstring(lua.lua_tostring(L,-1)));\\nlua.lua_setfield(L,-2,to_luastring('abyss_battle_render_actors'));\\nlua.lua_pop(L,2);\\nconsole.log('VISIBILITY_SOURCE '+createHash('sha256').update(sampledSource).digest('hex'));\\nconst fixture=readFileSync('tests/lua/support/game_ui_fixture.lua','utf8');\"\n   },\n   {\n    \"at\": 34,\n    \"before\": \"lua.lua_pushstring(L,to_luastring(fixture.replace(needle,'ABYSS_HOST_CONTROL(self); '+needle)));lua.lua_setglobal(L,to_luastring('BASELINE_FIXTURE'));\\nconst rows=[];let previous=[0,0,0,0,0],previousProperties={};\\nlua.lua_pushjsfunction(L,state=>{\\n const current=previous.map((_,i)=>lua.lua_tonumber(state,i+2));\\n const properties={};lua.lua_pushnil(state);\",\n    \"after\": \"lua.lua_pushstring(L,to_luastring(fixture.replace(needle,'ABYSS_HOST_CONTROL(self); '+needle)));lua.lua_setglobal(L,to_luastring('BASELINE_FIXTURE'));\\nconst rows=[];let previous=[0,0,0,0,0],previousProperties={},previousVisibleCalls=0;\\nlua.lua_pushjsfunction(L,state=>{\\n const current=previous.map((_,i)=>lua.lua_tonumber(state,i+2));\\n lua.lua_getfield(state,7,to_luastring('SetVisible'));\\n const visibleCalls=lua.lua_tonumber(state,-1);lua.lua_pop(state,1);\\n const properties={};lua.lua_pushnil(state);\"\n   },\n   {\n    \"at\": 42,\n    \"before\": \" rows.push({phase:to_jsstring(lua.lua_tostring(state,1)),counts:current.map((value,i)=>value-previous[i]),\\n  properties:Object.fromEntries(Object.entries(properties).map(([key,value])=>[key,value-(previousProperties[key]??0)]))});\\n previous=current;previousProperties=properties;return 0;\\n});lua.lua_setglobal(L,to_luastring('BASELINE_MARK'));\",\n    \"after\": \" rows.push({phase:to_jsstring(lua.lua_tostring(state,1)),counts:current.map((value,i)=>value-previous[i]),\\n  visibility:[visibleCalls-previousVisibleCalls,(properties.visible??0)-(previousProperties.visible??0)],\\n  properties:Object.fromEntries(Object.entries(properties).map(([key,value])=>[key,value-(previousProperties[key]??0)]))});\\n previous=current;previousProperties=properties;previousVisibleCalls=visibleCalls;return 0;\\n});lua.lua_setglobal(L,to_luastring('BASELINE_MARK'));\"\n   }\n  ]\n },\n {\n  \"path\": \"tests/intent-visibility-cache.test.mjs\",\n  \"beforeSha256\": \"f06867480117cd768d2eb072af89f3e2faaabfdc395023eab053fa7b08b2cbf1\",\n  \"beforeBlob\": \"acf7d9073e4ec212c498933ed668debc75d2b67a\",\n  \"afterSha256\": \"588d6236310e872b3ba91fad17d47af3ba049938c58cb4af79ff8c661cb59b78\",\n  \"afterBlob\": \"185bd563fbf9fceee214bb70bae733628e2f4b48\",\n  \"hunks\": [\n   {\n    \"at\": 36,\n    \"before\": \"  const counts=r.stdout.split('\\\\n').filter(line=>line.startsWith('VISIBILITY_COUNTS '));assert.equal(counts.length,1);\\n  return {side,graph:graphs[0],counts:JSON.parse(counts[0].slice('VISIBILITY_COUNTS '.length))};\\n });\\n assert.equal(samples[1].graph,samples[0].graph,'complete final Host/run/native graph changed');\\n const idle=samples.map(s=>s.counts.find(row=>row.phase==='idle-300'));\\n // Entrance assertions now require the fixture to mirror each position write\\n // into anchoredPositionX/Y, which are measured separately below.\\n // The enemy name visibility guard saves one setter and property write per idle frame.\\n const anchorMirrors=idle.map(row=>(row.properties.anchoredPositionX??0)+(row.properties.anchoredPositionY??0));\\n assert.deepEqual(anchorMirrors,[1800,1800]);\\n assert.deepEqual(idle.map((row,i)=>row.counts.map((count,index)=>index===3?count-anchorMirrors[i]:count)),\\n  [[900,0,3600,7200,0],[900,0,1500,5100,0]]);\\n for(let i=0;i<samples[0].counts.length;i++)for(const index of [0,1,4])assert.equal(samples[0].counts[i].counts[index],samples[1].counts[i].counts[index],'require/load/snapshot workload changed');\\n mkdirSync('build/intent-visibility',{recursive:true});\\n writeFileSync('build/intent-visibility/equivalence.json',JSON.stringify({\\n  beforeSource:createHash('sha256').update(readFileSync('tests/fixtures/intent-visibility/before.lua')).digest('hex'),\\n  afterSource:createHash('sha256').update(readFileSync('src/lua/abyss_battle_render_actors.lua')).digest('hex'),\\n  graphBytes:Buffer.byteLength(samples[0].graph),graphSha256:createHash('sha256').update(samples[0].graph).digest('hex'),\",\n    \"after\": \"  const counts=r.stdout.split('\\\\n').filter(line=>line.startsWith('VISIBILITY_COUNTS '));assert.equal(counts.length,1);\\n  const source=r.stdout.match(/^VISIBILITY_SOURCE ([a-f0-9]{64})\\\\r?$/m);\\n  assert.ok(source,'missing measured actor source digest');\\n  return {side,source:source[1],graph:graphs[0],counts:JSON.parse(counts[0].slice('VISIBILITY_COUNTS '.length))};\\n });\\n const [before,after]=samples;\\n const actorSource=createHash('sha256').update(readFileSync('src/lua/abyss_battle_render_actors.lua')).digest('hex');\\n assert.equal(after.source,actorSource,'after sample must run exact production actor source');\\n assert.notEqual(before.source,actorSource,'before sample must disable cache hits');\\n assert.equal(after.graph,before.graph,'complete final Host/run/native graph changed');\\n assert.deepEqual(before.counts.map(row=>row.phase),after.counts.map(row=>row.phase));\\n const idle=samples.map(s=>s.counts.find(row=>row.phase==='idle-300'));\\n // The shared fixture mirrors each position write into anchoredPositionX/Y.\\n const anchorMirrors=idle.map(row=>(row.properties.anchoredPositionX??0)+(row.properties.anchoredPositionY??0));\\n assert.deepEqual(anchorMirrors,[1800,1800]);\\n assert.deepEqual(idle.map(row=>row.counts),[[900,0,3300,8700,0],[900,0,1500,6900,0]]);\\n assert.deepEqual(idle.map(row=>row.visibility),[[1800,1800],[0,0]]);\\n for(let i=0;i<before.counts.length;i++){\\n  const a=before.counts[i],b=after.counts[i];\\n  for(const index of [0,1,4])assert.equal(a.counts[index],b.counts[index],'require/load/snapshot workload changed');\\n  assert.equal(a.counts[2]-a.visibility[0],b.counts[2]-b.visibility[0],`${a.phase}: non-visibility native calls changed`);\\n  assert.equal(a.counts[3]-a.visibility[1],b.counts[3]-b.visibility[1],`${a.phase}: non-visibility writes changed`);\\n }\\n mkdirSync('build/intent-visibility',{recursive:true});\\n writeFileSync('build/intent-visibility/equivalence.json',JSON.stringify({\\n  beforeSource:before.source,afterSource:after.source,\\n  historicalBeforeSource:createHash('sha256').update(readFileSync('tests/fixtures/intent-visibility/before.lua')).digest('hex'),\\n  graphBytes:Buffer.byteLength(samples[0].graph),graphSha256:createHash('sha256').update(samples[0].graph).digest('hex'),\"\n   }\n  ]\n },\n {\n  \"path\": \"tests/helpers/integrated-ci-source.mjs\",\n  \"beforeSha256\": \"2f7542fdeebd2b7fa58080883efa3d40f52bfc59199bc5a6f6711c86a6df76b0\",\n  \"beforeBlob\": \"88a42e54559e7fe5c900d0f00439755a9cd57d64\",\n  \"afterSha256\": \"f923c4a636bea1d1da7ea5711e31907bef8d39a15a69646077ea6a468636f209\",\n  \"afterBlob\": \"98d3b98c771512ddd396ab594d9d182b8ca05d32\",\n  \"hunks\": [\n   {\n    \"at\": 58,\n    \"before\": \"const relicCloseoutOwner='tests/helpers/closeout-ci-source.mjs';\\nconst integratedEvidenceSuccessors=Object.freeze({\",\n    \"after\": \"const relicCloseoutOwner='tests/helpers/closeout-ci-source.mjs';\\nconst intentVisibilityVm='tests/helpers/intent-visibility-vm.mjs';\\nconst integratedEvidenceSuccessors=Object.freeze({\"\n   },\n   {\n    \"at\": 105,\n    \"before\": \" 'tests/deck-browser-reveal-reuse.test.mjs':jsInventorySuccessors['tests/deck-browser-reveal-reuse.test.mjs'],\\n 'tests/helpers/intent-visibility-vm.mjs':{\\n  sha256:'873779165d8bc25ca5bb2673f76726591931e0ce773f44914b8ce0ba6edf5597',gitBlob:'1fb0be4b656c01c50bb421678b673cdd493983d9',\\n },\",\n    \"after\": \" 'tests/deck-browser-reveal-reuse.test.mjs':jsInventorySuccessors['tests/deck-browser-reveal-reuse.test.mjs'],\\n [intentVisibilityVm]:{\\n  sha256:'7af31468e561f257c14cd6989f8e423c5d4d060933a60197355f6fb0a86026f5',gitBlob:'75774b4947b1a5e7fa23dfbc90da8c8007484a0b',\\n },\"\n   },\n   {\n    \"at\": 142,\n    \"before\": \" if(!exactSourceMatches(source,binding))return false;\\n if(path!==relicCloseoutOwner&&path!=='.release-please-manifest.json'&&path!=='scripts/verify-delivery.mjs')return true;\\n const lf=norm(source);\",\n    \"after\": \" if(!exactSourceMatches(source,binding))return false;\\n if(path!==relicCloseoutOwner&&path!=='.release-please-manifest.json'&&path!=='scripts/verify-delivery.mjs'\\n   &&path!==intentVisibilityVm)return true;\\n const lf=norm(source);\"\n   },\n   {\n    \"at\": 184,\n    \"before\": \"export function assertIntegratedCurrent(read=readFileSync){\\n const rawRead=assertReleaseBootstrapCiCurrent(read);\",\n    \"after\": \"export function assertIntegratedCurrent(read=readFileSync){\\n const readLive=read;\\n const rawRead=assertReleaseBootstrapCiCurrent(read);\"\n   },\n   {\n    \"at\": 189,\n    \"before\": \"  const binding=integratedEvidenceSuccessors[path];\\n  const raw=binding?rawRead(path,'utf8'):read(path,'utf8');\\n  let source=path==='package.json'?checkedActorAlphaBuildPredecessor(path,raw):raw;\",\n    \"after\": \"  const binding=integratedEvidenceSuccessors[path];\\n  const current=binding?rawRead:read;\\n  const raw=(path===intentVisibilityVm?readLive:current)(path,'utf8');\\n  let source=path==='package.json'?checkedActorAlphaBuildPredecessor(path,raw):raw;\"\n   }\n  ]\n }\n]);\nexport function beforeIntentVisibilityComparison(path,raw){\n const row=intentVisibilityComparisonBackflow.find(owner=>owner.path===path);\n return beforeReleaseInventoryReplayTest(path,raw,row);\n}\n\nexport function beforeReleaseClosureFixture(path,raw,{reviewedBuild=false}={}){\n raw=beforeIntentVisibilityComparison(path,raw);\n raw=beforeHotfixAbandonedMatchSource(path,raw);"
+   }
+  ]
+ },
+ {
+  "path": "tests/helpers/fork-preflight-source.mjs",
+  "beforeSha256": "75637efab02643cc97c3cdd5c8e55d2e0d6b978c2521280822a4c2ff48446fa2",
+  "beforeBlob": "36fd4134c0e41057ca31e440742c749bbb3a6543",
+  "afterSha256": "ed431ceafbb0de48d92bf8cd797cbc017bb1c2d3bd7dead9cca5067918e309ca",
+  "afterBlob": "6a04061358af2284175676f53afd8936c5b0d374",
+  "hunks": [
+   {
+    "at": 3,
+    "before": "import {beforeKnownMasterBackflowSource,beforeMasterBackflowSource,productionReadingBackflowOwns} from './master-backflow-source.mjs';\nimport {beforeReleaseClosureFixture} from './release-closure-fixture-source.mjs';\nimport {beforePosixDeadlineWorkflow,beforeWindowsDeadlineWorkflow} from './auto-merge-workflow.mjs';",
+    "after": "import {beforeKnownMasterBackflowSource,beforeMasterBackflowSource,productionReadingBackflowOwns} from './master-backflow-source.mjs';\nimport {beforeIntentVisibilityComparison,beforeReleaseClosureFixture} from './release-closure-fixture-source.mjs';\nimport {beforePosixDeadlineWorkflow,beforeWindowsDeadlineWorkflow} from './auto-merge-workflow.mjs';"
+   },
+   {
+    "at": 1348,
+    "before": "function beforeCalibrationReplayOwner(path,source){\n if(path==='tests/lore-v2.test.mjs'||path==='tests/act1-choice-responsibilities.test.mjs'",
+    "after": "function beforeCalibrationReplayOwner(path,source){\n source=beforeIntentVisibilityComparison(path,source);\n if(path==='tests/lore-v2.test.mjs'||path==='tests/act1-choice-responsibilities.test.mjs'"
+   },
+   {
+    "at": 1598,
+    "before": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture||!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;",
+    "after": "function beforeV25DeadlineIntegrated(path,source){\n if(path===integratedFixture)source=beforeIntentVisibilityComparison(path,source);\n if(path!==integratedFixture||!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;"
+   }
+  ]
+ }
+]);
+
+// Restore the reviewed upstream helper before composing archived proofs.
 const o2ForkPreflightReplay=Object.freeze({
  "path": "tests/helpers/fork-preflight-source.mjs",
- "beforeSha256": "75637efab02643cc97c3cdd5c8e55d2e0d6b978c2521280822a4c2ff48446fa2",
- "beforeBlob": "36fd4134c0e41057ca31e440742c749bbb3a6543",
- "afterSha256": "20fdb16ab87b6faa369e058e156e3506ce9686cb3fb7822f118c45d7389729d3",
- "afterBlob": "5cb357b6e10ad0a8d7ca7abf650bec749470029d",
+ "beforeSha256": "ed431ceafbb0de48d92bf8cd797cbc017bb1c2d3bd7dead9cca5067918e309ca",
+ "afterSha256": "6e8fc33f760fc622446fc67527190cabb17b6fbc06ba34581f78d43d814c981b",
+ "beforeBlob": "6a04061358af2284175676f53afd8936c5b0d374",
+ "afterBlob": "d6622d6d58b9b469a451b8cf13c54e8eb658bcba",
  "hunks": [
   {
    "at": 14,
@@ -1900,14 +2189,14 @@ const o2ForkPreflightReplay=Object.freeze({
    "after": " read=(path,...args)=>{\n  const source=currentPerformancePredecessor(path,beforeIntegrationPrTargets(path,readCurrent(path,...args)));\n  if(Object.hasOwn(unifiedReleaseTestCurrent,path))"
   },
   {
-   "at": 1566,
+   "at": 1567,
    "before": " if(path==='scripts/official-assets-campaign.lua'||path==='scripts/verify-delivery.mjs')\n  source=beforeReleaseClosureFixture(path,source,{reviewedBuild:true});\n source=beforeForkPush(path,source);",
    "after": " if(path==='scripts/official-assets-campaign.lua'||path==='scripts/verify-delivery.mjs')\n  source=beforeReleaseClosureFixture(path,beforeIntegrationPrTargets(path,source),{reviewedBuild:true});\n source=beforeForkPush(path,source);"
   },
   {
-   "at": 1600,
-   "before": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture||!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";",
-   "after": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture)return source;\n source=beforeIntegrationPrTargets(path,source);\n if(!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";"
+   "at": 1601,
+   "before": "function beforeV25DeadlineIntegrated(path,source){\n if(path===integratedFixture)source=beforeIntentVisibilityComparison(path,source);\n if(path!==integratedFixture||!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";",
+   "after": "function beforeV25DeadlineIntegrated(path,source){\n if(path!==integratedFixture)return source;\n source=beforeIntentVisibilityComparison(path,beforeIntegrationPrTargets(path,source));\n if(!exactCheckoutSource(source,v25DeadlineIntegratedSuccessor))return source;\n const owner=\"sha256:'c2406175c4de2016e35de7fa87bef7f91316fba7b2d0747af8a6f95ee9e64407',gitBlob:'dc140e606011c4e4b0948544373f113deb7b6d8b',\";"
   }
  ]
 });
@@ -1961,7 +2250,7 @@ export const currentDetachedInputs=Object.freeze({
  ...Object.fromEntries(rebuildFixtureReplay.map(row=>[row.path,row.afterSha256])),
  'tests/helpers/hotfix-detail-reentry-source.mjs':'888ba407eee10be02022fee4cc0213427527b63d1e99823ad8fbeda8e2d26035',
  ...Object.fromEntries(detailReentryReplayContinuations.map(row=>[row.path,row.afterSha256])),
- [rewardClosureContinuation.path]:rewardClosureContinuation.afterSha256,
+ [choiceClosureContinuation.path]:choiceClosureContinuation.afterSha256,
  [rewardSelectionContinuation.path]:rewardSelectionContinuation.afterSha256,
  [rewardClearanceContinuation.path]:rewardClearanceContinuation.afterSha256,
  [rewardEntranceContinuation.path]:rewardEntranceContinuation.afterSha256,
@@ -1969,6 +2258,15 @@ export const currentDetachedInputs=Object.freeze({
  [nodePointerReplayContinuation.path]:nodePointerReplayContinuation.afterSha256,
  'tests/helpers/hotfix-card-choice-source.mjs':'77a0ef474a8bd90f5b37ff0be1b9cbfe1c95b95eb66a42bb3baacdb3f5cf75cf',
  ...Object.fromEntries(cardChoiceReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ [choiceSelectionContinuation.path]:choiceSelectionContinuation.afterSha256,
+ [choiceEntranceContinuation.path]:choiceEntranceContinuation.afterSha256,
+ [choiceRetirementContinuation.path]:choiceRetirementContinuation.afterSha256,
+ 'tests/helpers/hotfix-choice-retry-source.mjs':'e6d9f58824cb9ad99764f0e9eeb7a3ee63cab41efd945e1d39f53b8220750330',
+ ...Object.fromEntries(deckVisibilityReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ ...Object.fromEntries(abandonedMatchReplayContinuations.map(row=>[row.path,row.afterSha256])),
+ [deckModelContinuation.path]:deckModelContinuation.afterSha256,
+ [deckActivationReplayContinuation.path]:deckActivationReplayContinuation.afterSha256,
+ ...Object.fromEntries(intentVisibilityReplay.map(row=>[row.path,row.afterSha256])),
  [o2ForkPreflightReplay.path]:o2ForkPreflightReplay.afterSha256,
 });
 
@@ -2232,6 +2530,16 @@ function beforeApprovedEntranceMemoFixture(path,raw){
 
 export function beforeDetachedReleaseBackflow(path,raw){
  raw=beforePreviewClosureContinuation(path,raw,o2ForkPreflightReplay);
+ for(const row of intentVisibilityReplay)raw=beforePreviewClosureContinuation(path,raw,row);
+ raw=beforePreviewClosureContinuation(path,raw,deckActivationReplayContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,deckModelContinuation);
+ for(const row of abandonedMatchReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
+ raw=beforeHotfixDeckVisibility(path,raw);
+ for(const row of deckVisibilityReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
+ raw=beforePreviewClosureContinuation(path,raw,choiceClosureContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,choiceSelectionContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,choiceEntranceContinuation);
+ raw=beforePreviewClosureContinuation(path,raw,choiceRetirementContinuation);
  for(const row of cardChoiceReplayContinuations)raw=beforePreviewClosureContinuation(path,raw,row);
  raw=beforePreviewClosureContinuation(path,raw,nodePointerReplayContinuation);
  raw=beforePreviewClosureContinuation(path,raw,mobileShopNodeContinuation);
